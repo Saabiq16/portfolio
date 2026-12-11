@@ -6,6 +6,13 @@
   var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var root = document.documentElement;
 
+  // One shared, rAF-throttled scroll listener for every script on the page.
+  var hub = window.__scroll = { fns: [], tick: false, add: function (fn) { this.fns.push(fn); } };
+  window.addEventListener("scroll", function () {
+    if (hub.tick) return; hub.tick = true;
+    requestAnimationFrame(function () { hub.tick = false; for (var i = 0; i < hub.fns.length; i++) hub.fns[i](); });
+  }, { passive: true });
+
   function add(tag, id, html) {
     var n = document.createElement(tag); n.id = id; n.setAttribute("aria-hidden", "true");
     if (html) n.innerHTML = html; document.body.appendChild(n); return n;
@@ -29,9 +36,7 @@
       if (heroVisual) heroVisual.style.transform = "translate3d(0," + (y * 0.1).toFixed(1) + "px,0) scale(" + (1 - p * 0.08).toFixed(3) + ")";
     }
   }
-  window.addEventListener("scroll", function () {
-    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
-  }, { passive: true });
+  hub.add(onScroll);
   onScroll();
 
   if (reduced) return;
@@ -74,24 +79,6 @@
   });
 
   if (!fine) return;
-
-  // Tilt + spotlight (delegated, so dynamically rendered cards work)
-  var CARD = ".project-card, .featured-card, .edu-card, .contact-item";
-  document.addEventListener("pointermove", function (e) {
-    var card = e.target.closest && e.target.closest(CARD);
-    if (!card) return;
-    card.classList.add("cine-tilt");
-    var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    var max = card.classList.contains("featured-card") ? 2.5 : 6;
-    card.style.setProperty("--ry", ((x - 0.5) * 2 * max).toFixed(2) + "deg");
-    card.style.setProperty("--rx", ((0.5 - y) * 2 * max).toFixed(2) + "deg");
-    card.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
-    card.style.setProperty("--my", (y * 100).toFixed(1) + "%");
-  }, { passive: true });
-  document.addEventListener("pointerout", function (e) {
-    var card = e.target.closest && e.target.closest(".cine-tilt");
-    if (card && !card.contains(e.relatedTarget)) { card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); }
-  });
 
   // Magnetic buttons
   document.querySelectorAll(".btn").forEach(function (b) {

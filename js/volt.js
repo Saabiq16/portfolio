@@ -182,7 +182,7 @@
 
   layout();
   if (!reduced) {
-    addEventListener("scroll", function () { wake(); go(); }, { passive: true });
+    if (window.__scroll) window.__scroll.add(function () { wake(); go(); }); else addEventListener("scroll", function () { wake(); go(); }, { passive: true });
     addEventListener("resize", function () { layout(); go(); });
   } else { root.classList.add("still"); }
   pose = ""; setPose(poseFor()); y = py0 = ty = targetY(); x = tx = pose === "top" ? hangX() : wallX(); apply();

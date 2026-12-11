@@ -232,9 +232,7 @@ html.js .fade-in.visible {
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 900;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  background: rgba(10, 10, 10, 0.85);
+  background: rgba(8, 9, 14, 0.94);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   transition: background var(--transition);
 }
@@ -577,7 +575,6 @@ html.js .fade-in.visible {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(14, 18, 28, 0.6);
-  backdrop-filter: blur(8px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6),
               0 0 40px -10px rgba(30, 107, 255, 0.25);
 }
@@ -792,8 +789,6 @@ html.js .fade-in.visible {
 .leadership-item,
 .contact-item {
   background: rgba(18, 22, 34, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid transparent;
   background-clip: padding-box, border-box;
   background-origin: padding-box, border-box;
@@ -1148,8 +1143,7 @@ html.js .fade-in.visible {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(5, 6, 10, 0.9);
-  backdrop-filter: blur(8px);
+  background: rgba(5, 6, 10, 0.94);
   z-index: 1000;
   display: flex;
   align-items: center;
