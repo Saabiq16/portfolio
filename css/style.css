@@ -870,6 +870,29 @@ html.js .fade-in.visible {
   margin-bottom: 1.5rem;
 }
 
+.featured-points {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+.featured-points li {
+  position: relative;
+  padding-left: 1.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.featured-points li::before {
+  content: '>';
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--mono);
+  color: var(--hot);
+}
+
 .featured-status {
   display: inline-flex;
   align-items: center;
