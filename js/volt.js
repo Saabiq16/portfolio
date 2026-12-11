@@ -23,6 +23,7 @@
   root.id = "volt"; root.setAttribute("role", "complementary"); root.setAttribute("aria-label", "Volt, the site guide");
   root.innerHTML =
     '<div id="volt-bubble" role="status" aria-live="polite"></div>' +
+    '<div class="v-swing">' +
     '<button id="volt-btn" type="button" aria-label="Talk to Volt, the chip bot guide">' +
     '<svg viewBox="0 0 80 96" aria-hidden="true">' +
     '<ellipse class="v-shadow" cx="40" cy="91" rx="17" ry="3.6"/>' +
@@ -45,8 +46,15 @@
     '<path class="v-mouth-open" d="M35.5 50 q4.5 8 9 0 z" fill="#ff6fae"/>' +
     '<rect x="30" y="67" width="20" height="3" rx="1.5" fill="#8fb2ff" opacity=".7"/><rect x="34" y="72" width="12" height="3" rx="1.5" fill="#8fb2ff" opacity=".45"/>' +
     '<text class="v-zzz z1" x="58" y="22">z</text><text class="v-zzz z2" x="64" y="12">Z</text>' +
-    '</g></g></svg></button>';
+    '</g></g></svg></button></div>';
+  var rail = document.createElement("div"); rail.id = "volt-rail"; rail.setAttribute("aria-hidden", "true");
+  var NS = "http://www.w3.org/2000/svg", threadSvg = document.createElementNS(NS, "svg");
+  threadSvg.id = "volt-thread"; threadSvg.setAttribute("aria-hidden", "true");
+  threadSvg.innerHTML = '<line x1="0" y1="0" x2="0" y2="0"/><circle r="4"/>';
+  var threadLine = threadSvg.firstChild, threadDot = threadSvg.lastChild;
+  document.body.appendChild(rail); document.body.appendChild(threadSvg);
   document.body.appendChild(root);
+  var swing = root.querySelector(".v-swing");
 
   var bubble = root.querySelector("#volt-bubble"), btn = root.querySelector("#volt-btn");
   var eyes = root.querySelector(".v-eyes");
@@ -106,7 +114,7 @@
 
   btn.addEventListener("click", function () {
     wake(); clicks++;
-    if (!reduced) { hearts(4); pulse("hop", 700); }
+    if (!reduced) { hearts(4); pulse("flip", 900); shoot(); }
     if (clicks % 5 === 0) { pulse("zap", 600); say("Zzzap! Careful, I'm sensitive to ESD.", null); return; }
     if (touring) return;
     if (bubble.classList.contains("show")) hide(); else offer(TIPS[current] || TIPS.hero);
@@ -121,7 +129,7 @@
         if (!en.isIntersecting) return;
         var id = en.target.id; if (id === current) return;
         current = id;
-        if (!reduced) pulse("hop", 700);              // hop to celebrate each new section
+        if (!reduced) { pulse("flip", 900); shoot(); }   // flip + signal-thread swing on each new section
         if (touring || !greeted) return;
         var now = Date.now(); if (now - lastTip < 9000) return; lastTip = now;
         if (TIPS[id]) say(TIPS[id], null, false);
@@ -132,52 +140,72 @@
 
   setTimeout(function () { greeted = true; if (!reduced) pulse("wave", 1900); offer(TIPS.hero); }, 3500);
 
-  // ---------- travel: Volt walks along the bottom edge as you scroll ----------
-  var M = 14, x = M, tx = M, looping = false, facingLeft = false, settledSince = 0;
-  function bounds() { var w = innerWidth, size = w < 640 ? 64 : 80; return { min: M, max: Math.max(M, w - size - M - (w < 640 ? 52 : 70)), size: size }; }
+  // ---------- travel: Volt hangs from a glowing wire on the right edge and swings as you scroll ----------
+  var SIZE = 80, railX = 0, minY = 70, maxY = 400, y = 70, ty = 70, py0 = 70, ang = 0, av = 0, looping = false, settledSince = 0;
+  var threadUntil = 0, anchor = { x: 0, y: 0 };
+  function layout() {
+    SIZE = innerWidth < 640 ? 64 : 80;
+    railX = innerWidth - (innerWidth < 640 ? 14 : 24);
+    minY = 72; maxY = Math.max(minY + 10, innerHeight - SIZE * 1.2 - 64);
+    rail.style.right = (innerWidth - railX - 1) + "px";
+  }
   function targetFor() {
-    var b = bounds(), max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    var t = (scrollY / max) * 3, f = t % 2, q = f < 1 ? f : 2 - f;     // three sweeps across the page
-    return b.min + q * (b.max - b.min);
+    var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    return minY + Math.min(1, scrollY / max) * (maxY - minY);
   }
+  function handPos() { return { x: railX, y: y + SIZE * 0.31 }; }
   function apply() {
-    root.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
-    var right = x > innerWidth / 2 - 40;
-    root.classList.toggle("right", right);
+    root.style.transform = "translate3d(" + (railX - SIZE * 0.85).toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+    swing.style.transform = "rotate(" + ang.toFixed(2) + "deg)";
   }
-  function tick() {
-    var d = tx - x;
-    x += d * 0.09;
-    var moving = Math.abs(d) > 1.2;
-    if (moving) {
-      var left = d < 0;
-      if (left !== facingLeft) { facingLeft = left; root.classList.toggle("face-left", left); }
-      root.classList.add("walking"); settledSince = 0;
-    } else {
-      root.classList.remove("walking");
-      if (!settledSince) settledSince = Date.now();
-    }
+  function drawThread(now) {
+    if (now > threadUntil) { threadSvg.style.opacity = 0; return false; }
+    var h = handPos(), k = (threadUntil - now) / 650;
+    threadLine.setAttribute("x1", h.x); threadLine.setAttribute("y1", h.y);
+    threadLine.setAttribute("x2", anchor.x); threadLine.setAttribute("y2", anchor.y);
+    threadDot.setAttribute("cx", anchor.x); threadDot.setAttribute("cy", anchor.y);
+    threadSvg.style.opacity = Math.min(1, k * 1.6);
+    return true;
+  }
+  function shoot() {             // fire a glowing signal-thread across the screen and swing off it
+    anchor.x = Math.max(40, railX - 160 - Math.random() * 220); anchor.y = Math.max(60, y - 50 - Math.random() * 110);
+    threadUntil = performance.now() + 650; av += (Math.random() < 0.5 ? 1 : -1) * 3.2 + 3.2;
+    if (!looping) { looping = true; requestAnimationFrame(tick); }
+  }
+  function tick(now) {
+    y += (ty - y) * 0.11;
+    var vy = y - py0; py0 = y;
+    // damped pendulum around the hand; scrolling drags the body, so it swings out and settles
+    av += (-0.07 * ang - 0.05 * av) - vy * 0.16;
+    ang += av; if (ang > 38) { ang = 38; av *= -0.4; } if (ang < -38) { ang = -38; av *= -0.4; }
+    var moving = Math.abs(vy) > 0.5;
+    root.classList.toggle("moving", moving);
+    var th = drawThread(now || performance.now());
+    if (moving || th || Math.abs(ang) > 0.25 || Math.abs(av) > 0.03) { settledSince = 0; }
+    else if (!settledSince) settledSince = Date.now();
     apply();
-    if (moving || Date.now() - settledSince < 200) requestAnimationFrame(tick); else looping = false;
+    if (settledSince && Date.now() - settledSince > 200) { looping = false; return; }
+    requestAnimationFrame(tick);
   }
-  function go() { tx = targetFor(); if (!looping) { looping = true; requestAnimationFrame(tick); } }
+  function go() { ty = targetFor(); if (!looping) { looping = true; requestAnimationFrame(tick); } }
 
+  layout();
   if (!reduced) {
     addEventListener("scroll", function () { wake(); go(); }, { passive: true });
-    addEventListener("resize", function () { go(); });
-    x = tx = targetFor(); apply();
-  } else { apply(); }
+    addEventListener("resize", function () { layout(); go(); });
+    y = py0 = ty = targetFor(); apply();
+  } else { root.classList.add("still"); y = Math.max(minY, maxY - 40); apply(); }
 
   // ---------- idle life: random cute moves, then a nap ----------
   if (!reduced) {
-    var MOVES = [["wave", 1900], ["hop", 700], ["dance", 1600], ["look", 1600], ["hop", 700]];
+    var MOVES = [["wave", 1900], ["hop", 700], ["dance", 1600], ["look", 1600], ["flip", 900], ["spin", 1200]];
     setInterval(function () {
-      if (document.hidden || looping || root.classList.contains("sleep")) return;
+      if (document.hidden || root.classList.contains("sleep")) return;
       var idle = Date.now() - lastActive;
       if (idle > 20000) { hide(); root.classList.add("sleep"); return; }
       if (idle > 3000 && Math.random() < 0.55) {
         var m = MOVES[Math.floor(Math.random() * MOVES.length)];
-        pulse(m[0], m[1]); if (m[0] === "hop" && Math.random() < 0.5) hearts(1);
+        if (m[0] === "flip") shoot(); pulse(m[0], m[1]); if (m[0] === "hop" && Math.random() < 0.5) hearts(1);
       }
     }, 3200);
   }
@@ -191,7 +219,7 @@
       if (root.classList.contains("sleep")) return;
       var r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * 0.45;
       var dx = px - cx, dy = py - cy, d = Math.max(1, Math.hypot(dx, dy)), k = Math.min(2.6, d / 80);
-      eyes.style.transform = "translate(" + ((dx / d) * k * (facingLeft ? -1 : 1)).toFixed(2) + "px," + ((dy / d) * k).toFixed(2) + "px)";
+      eyes.style.transform = "translate(" + ((dx / d) * k * 1).toFixed(2) + "px," + ((dy / d) * k).toFixed(2) + "px)";
     });
   }, { passive: true });
 })();
