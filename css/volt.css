@@ -1,13 +1,13 @@
 /* Volt: a tiny, cute chip-bot guide. SVG + CSS only; JS only moves it. */
-#volt { position: fixed; left: 0; bottom: 12px; z-index: 950; width: 80px; height: 96px; font-family: var(--mono); will-change: transform; pointer-events: none; }
+#volt { position: fixed; left: 0; top: 0; z-index: 950; width: 80px; height: 96px; font-family: var(--mono); will-change: transform; pointer-events: none; }
 #volt > * { pointer-events: auto; }
+#volt .v-swing { width: 80px; height: 96px; transform-origin: 85% 31%; will-change: transform; }
 #volt-btn { all: unset; pointer-events: auto; cursor: pointer; display: block; width: 80px; height: 96px; border-radius: 18px; }
 #volt-btn:focus-visible { outline: 2px solid var(--blue-soft); outline-offset: 3px; }
 #volt svg { width: 100%; height: 100%; overflow: visible; display: block; }
 #volt .v-glow { filter: drop-shadow(0 0 8px rgba(60,130,255,.45)); }
 #volt .v-bob { transform-box: view-box; }
 #volt .v-flip { transform-box: view-box; transform-origin: 40px 0; transition: transform .25s ease; }
-#volt.face-left .v-flip { transform: scaleX(-1); }
 #volt .v-shadow { fill: rgba(0,0,0,.45); transform-box: fill-box; transform-origin: center; }
 
 /* idle life: breathing + antenna + blink */
@@ -22,15 +22,26 @@
 #volt .v-mouth-open { display: none; }
 #volt .v-zzz { opacity: 0; font-size: 9px; fill: #9fd0ff; font-weight: 700; }
 
-/* walking */
-#volt.walking .v-body { animation: voltWalkBob .32s ease-in-out infinite; }
-#volt.walking .v-foot-a { animation: voltStep .32s ease-in-out infinite; }
-#volt.walking .v-foot-b { animation: voltStep .32s ease-in-out infinite reverse; }
-#volt.walking .v-arm-l { animation: voltSwing .32s ease-in-out infinite; }
-#volt.walking .v-arm-r { animation: voltSwing .32s ease-in-out infinite reverse; }
+/* hanging from the wire: right hand grips it, legs dangle */
+#volt:not(.dance):not(.wave) .v-arm-r { transform: rotate(168deg); }
+#volt-rail { position: fixed; top: 0; bottom: 0; width: 2px; z-index: 940; pointer-events: none; opacity: .55;
+  background: linear-gradient(180deg, transparent, #3a7bff 8%, #ff4fa6 50%, #3a7bff 92%, transparent);
+  box-shadow: 0 0 8px rgba(60,130,255,.55); }
+#volt-rail::after { content: ""; position: absolute; left: -2px; width: 6px; height: 60px; border-radius: 3px;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,.85), transparent); animation: voltPulse 3.4s linear infinite; }
+@keyframes voltPulse { from { top: -60px } to { top: 100% } }
+#volt-thread { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 945; pointer-events: none; opacity: 0; overflow: visible; }
+#volt-thread line { stroke: #ff7ec0; stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 0 5px #ff2d95); }
+#volt-thread circle { fill: #fff; filter: drop-shadow(0 0 6px #ff2d95); }
+
+/* scrolling: legs kick, free arm pumps */
+#volt.moving .v-body { animation: voltWalkBob .32s ease-in-out infinite; }
+#volt.moving .v-foot-a { animation: voltStep .32s ease-in-out infinite; }
+#volt.moving .v-foot-b { animation: voltStep .32s ease-in-out infinite reverse; }
+#volt.moving .v-arm-l { animation: voltSwing .32s ease-in-out infinite; }
 
 /* one-shot cute moves */
-#volt.wave .v-arm-r { animation: voltWave .9s ease-in-out 2; }
+#volt.wave .v-arm-l { animation: voltWaveL .9s ease-in-out 2; }
 #volt.wave .v-mouth-open, #volt.happy .v-mouth-open { display: inline; }
 #volt.wave .v-mouth, #volt.happy .v-mouth { display: none; }
 #volt.hop .v-body { animation: voltHop .7s cubic-bezier(.3,.7,.4,1); }
@@ -39,6 +50,9 @@
 #volt.dance .v-arm-l { animation: voltWaveL .5s ease-in-out 3; }
 #volt.dance .v-arm-r { animation: voltWave .5s ease-in-out 3; }
 #volt.look .v-eyes { animation: voltLook 1.6s ease-in-out; }
+#volt .v-flip { transform-origin: 40px 50px; }
+#volt.flip .v-flip { animation: voltFlip .9s cubic-bezier(.45,.05,.3,1); }
+#volt.spin .v-flip { animation: voltSpin 1.2s ease-in-out; }
 #volt.zap .v-body { animation: voltZap .5s linear; }
 #volt.zap .v-led { fill: #fff; }
 #volt.sleep .v-eye { animation: none; transform: scaleY(.12); }
@@ -48,6 +62,8 @@
 #volt.sleep .v-zzz { animation: voltZzz 3s ease-in-out infinite; }
 #volt.sleep .v-zzz.z2 { animation-delay: 1s; }
 
+@keyframes voltFlip { 0% { transform: rotate(0) scale(1) } 50% { transform: rotate(180deg) scale(1.12) } 100% { transform: rotate(360deg) scale(1) } }
+@keyframes voltSpin { from { transform: rotateY(0) } to { transform: rotateY(720deg) } }
 @keyframes voltBreathe { 0%,100% { transform: scale(1,1) } 50% { transform: scale(1.025,.975) } }
 @keyframes voltAnt { 0%,100% { transform: rotate(-6deg) } 50% { transform: rotate(6deg) } }
 @keyframes voltLed { 0%,100% { opacity: .5 } 50% { opacity: 1 } }
@@ -71,14 +87,13 @@
 
 /* bubble: opens toward the middle of the screen */
 #volt-bubble {
-  position: absolute; left: 60px; bottom: 80px; width: max-content; max-width: min(270px, calc(100vw - 100px));
-  background: rgba(10,13,24,.96); border: 1px solid rgba(95,150,255,.4); border-radius: 14px 14px 14px 3px;
+  position: absolute; right: 78px; top: 4px; width: max-content; max-width: min(270px, calc(100vw - 100px));
+  background: rgba(10,13,24,.96); border: 1px solid rgba(95,150,255,.4); border-radius: 14px 3px 14px 14px;
   padding: .7rem .8rem; color: var(--text); font-size: .74rem; line-height: 1.5;
   box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 18px rgba(30,107,255,.18);
-  opacity: 0; transform: translateY(6px) scale(.96); transform-origin: 0 100%; pointer-events: none;
+  opacity: 0; transform: translateY(6px) scale(.96); transform-origin: 100% 0; pointer-events: none;
   transition: opacity .25s ease, transform .25s ease;
 }
-#volt.right #volt-bubble { left: auto; right: 60px; border-radius: 14px 14px 3px 14px; transform-origin: 100% 100%; }
 #volt-bubble.show { opacity: 1; transform: none; pointer-events: auto; }
 #volt-bubble .v-name { color: var(--blue-soft); letter-spacing: .12em; font-size: .62rem; text-transform: uppercase; margin-bottom: .25rem; display: block; }
 #volt-bubble .v-actions { display: flex; gap: .4rem; margin-top: .6rem; flex-wrap: wrap; }
@@ -88,6 +103,6 @@
 }
 #volt-bubble button:hover { background: rgba(30,107,255,.35); }
 #volt-bubble button.ghost { background: transparent; border-color: rgba(255,255,255,.18); color: var(--text-muted, #9aa); }
-@media (max-width: 640px) { #volt { bottom: 8px; width: 64px; height: 77px; } #volt-btn, #volt svg { width: 64px; height: 77px; } #volt-bubble { left: 46px; bottom: 66px; } #volt.right #volt-bubble { right: 46px; } }
-@media (prefers-reduced-motion: reduce) { #volt *, #volt { animation: none !important; } #volt-bubble { transition: none; } }
+@media (max-width: 640px) { #volt, #volt .v-swing { width: 64px; height: 77px; } #volt-btn, #volt svg { width: 64px; height: 77px; } #volt-bubble { right: 62px; max-width: calc(100vw - 100px); } }
+@media (prefers-reduced-motion: reduce) { #volt *, #volt { animation: none !important; } #volt-bubble { transition: none; } #volt-rail::after { display: none; } }
 @media print { #volt { display: none; } }
