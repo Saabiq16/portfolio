@@ -28,10 +28,10 @@
   />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Unbounded:wght@400;600;700;800;900&display=swap" rel="stylesheet" /></noscript>
 
-  <link rel="stylesheet" href="css/style.css?v=20261212b" />
-  <link rel="stylesheet" href="css/cinematic.css?v=20261212b" />
-  <link rel="stylesheet" href="css/volt.css?v=20261212b" />
-  <link rel="stylesheet" href="css/motion.css?v=20261212b" />
+  <link rel="stylesheet" href="css/style.css?v=20261212f" />
+  <link rel="stylesheet" href="css/cinematic.css?v=20261212f" />
+  <link rel="stylesheet" href="css/volt.css?v=20261212f" />
+  <link rel="stylesheet" href="css/motion.css?v=20261212f" />
 </head>
 
 <body>
@@ -743,18 +743,18 @@
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
   </button>
 
-  <script src="js/main.js?v=20261212b"></script>
-  <!-- 3D chip scene: loaded only on capable desktop browsers, after the page is interactive and idle, so first paint never waits on it.
-       Phones / low-memory / data-saver keep the light SVG background. Rebuild: esbuild js/chip3d.js --bundle --minify --format=esm --alias:three=./js/vendor/three.module.min.js --outfile=js/chip3d.bundle.js -->
+  <script src="js/main.js?v=20261212f"></script>
+  <!-- 3D chip scene: loaded on capable browsers (phones get a lighter scene), after the page is interactive and idle, so first paint never waits on it.
+       Low-memory / data-saver keep the light SVG background. Rebuild: esbuild js/chip3d.js --bundle --minify --format=esm --alias:three=./js/vendor/three.module.min.js --outfile=js/chip3d.bundle.js -->
   <script>
     (function () {
-      function go() { import("./js/chip3d.bundle.js?v=20261212b").catch(function () {}); }
+      function go() { import("./js/chip3d.bundle.js?v=20261212f").catch(function () {}); }
       function idle() { setTimeout(function () { ("requestIdleCallback" in window) ? requestIdleCallback(go, { timeout: 3000 }) : go(); }, 2000); }   // page is interactive for 2s+ before the 3D scene starts
       if (document.readyState === "complete") idle(); else addEventListener("load", idle);
     })();
   </script>
-  <script src="js/cinematic.js?v=20261212b"></script>
-  <script src="js/motion.js?v=20261212b"></script>
-  <script src="js/volt.js?v=20261212b" defer></script>
+  <script src="js/cinematic.js?v=20261212f"></script>
+  <script src="js/motion.js?v=20261212f"></script>
+  <script src="js/volt.js?v=20261212f" defer></script>
 </body>
 </html>
