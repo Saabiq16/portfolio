@@ -17,6 +17,8 @@
 
   if (reduced) return;
   root.classList.add("mo");
+  var TL = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()"));   // scroll-driven CSS animations run off the main thread
+  if (TL) root.classList.add("mo-tl");
   if (lite) root.classList.add("mo-lite");
 
   function splitChars(el) {
@@ -357,13 +359,43 @@
     root.addEventListener("mouseenter", function () { dot.style.opacity = ""; ring.style.opacity = ""; });
   }
 
+
+  /* ============ Decode label + count-up (once, on reveal) ============ */
+  function initDecode() {
+    var G = "01ABCDEF/#<>";
+    $$(".section-label").forEach(function (el) {
+      var fin = el.textContent; el.setAttribute("aria-label", fin);
+      onceVisible([el], function () {
+        var t0 = performance.now(), D = 700;
+        (function step(now) {
+          var p = Math.min(1, (now - t0) / D), out = "";
+          for (var i = 0; i < fin.length; i++) out += (fin[i] === " " || fin[i] === "/" || i < p * fin.length) ? fin[i] : G[(Math.random() * G.length) | 0];
+          el.textContent = out;
+          if (p < 1) requestAnimationFrame(step); else el.textContent = fin;
+        })(t0);
+      }, "0px 0px -10% 0px", 0.5);
+    });
+    $$(".edu-cgpa").forEach(function (el) {
+      var fin = el.textContent.trim(), n = parseFloat(fin); if (!isFinite(n)) return;
+      el.setAttribute("aria-label", fin);
+      onceVisible([el], function () {
+        var t0 = performance.now(), D = 1300;
+        (function step(now) {
+          var p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3);
+          el.textContent = p < 1 ? (n * e).toFixed(2) : fin;
+          if (p < 1) requestAnimationFrame(step);
+        })(t0);
+      }, "0px", 0.6);
+    });
+  }
+
   /* ============ Scroll (shared hub) ============ */
   var photo = null;
   function onScroll() {
     var vh = window.innerHeight, y = window.scrollY;
-    if (hero && y < vh * 1.3) hero.style.setProperty("--hp", clamp(y / vh, 0, 1).toFixed(3));   // CSS turns this into scatter/parallax
+    if (!TL && hero && y < vh * 1.3) hero.style.setProperty("--hp", clamp(y / vh, 0, 1).toFixed(3));   // fallback when scroll-driven CSS is unsupported
     updateTimeline(vh);
-    if (photo) {
+    if (photo && !TL) {
       var pr = photo.getBoundingClientRect();
       if (pr.bottom > 0 && pr.top < vh) photo.style.setProperty("--py", (((pr.top + pr.height / 2 - vh / 2) / vh) * -40).toFixed(1) + "px");
     }
@@ -371,7 +403,7 @@
 
   function boot() {
     decorate();
-    initHero(); initHeadings(); initAbout(); initSkills(); initFeatured(); initTimeline(); initRail(); initClosing(); initDividers(); initPointer();
+    initHero(); initHeadings(); initAbout(); initSkills(); initFeatured(); initTimeline(); initRail(); initClosing(); initDividers(); initPointer(); initDecode();
     photo = $(".photo-frame");
     pauseOffscreen($$(".achievement-pill, .hero-layout-frame"));
     if (window.__scroll) window.__scroll.add(onScroll); else addEventListener("scroll", onScroll, { passive: true });
