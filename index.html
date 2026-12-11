@@ -751,8 +751,15 @@
   <script src="js/main.js"></script>
   <script src="js/ambient-system.js"></script>
   <script src="js/depth.js"></script>
-  <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
-  <script type="module" src="js/chip3d.js"></script>
+  <!-- 3D scene is loaded after the page is interactive so it never blocks first paint.
+       Rebuild bundle: esbuild js/chip3d.js --bundle --minify --format=esm --alias:three=./js/vendor/three.module.min.js --outfile=js/chip3d.bundle.js -->
+  <script>
+    (function () {
+      function go() { import("./js/chip3d.bundle.js").catch(function () {}); }
+      function idle() { ("requestIdleCallback" in window) ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 800); }
+      if (document.readyState === "complete") idle(); else addEventListener("load", idle);
+    })();
+  </script>
   <script src="js/cinematic.js"></script>
 </body>
 </html>

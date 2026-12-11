@@ -38,7 +38,7 @@
 
   add("div", "cine-vignette");
 
-  // Intro (once per session, ~1.6s). Hero headline waits for it.
+  // Intro (once per session, ~0.5s). Hero headline waits for it.
   var seen = false;
   try { seen = sessionStorage.getItem("cineIntro") === "1"; } catch (e) {}
   if (!seen) {
@@ -50,7 +50,7 @@
       try { sessionStorage.setItem("cineIntro", "1"); } catch (e) {}
       setTimeout(function () { intro.remove(); }, 1500);
     };
-    setTimeout(finish, 1300);
+    setTimeout(finish, 450);
     intro.addEventListener("click", finish);
     window.addEventListener("keydown", finish, { once: true });
   }

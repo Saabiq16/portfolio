@@ -15,8 +15,8 @@ const PROJECTS = [
     period: "Jan 2026 – Apr 2026",
     tags: ["Verilog", "Vivado", "Yosys", "OpenLane", "SKY130A"],
     // PLACEHOLDER: Replace null with a relative path to a screenshot
-    // Final GDS layout from the repo (docs_new/final_gds.png), saved as assets/booth-gds.png
-    image: "assets/booth-gds.png",
+    // Final GDS layout from the repo (docs_new/final_gds.png), saved as assets/booth-gds.webp
+    image: "assets/booth-gds.webp",
     imageLabel: "Layout / waveform screenshot to be added",
     summary:
       "8-bit signed Booth multiplier with 16-bit CLA, taken from RTL to GDSII on SKY130A at 70% core utilisation.",
@@ -36,8 +36,8 @@ const PROJECTS = [
     period: "Jan 2025 – Sep 2025",
     tags: ["Verilog", "CDC", "OpenLane", "SKY130A"],
     // PLACEHOLDER: Replace null with a relative path to a screenshot
-    // Final GDS layout from the repo (docs/gds_layout.png), saved as assets/async-fifo-gds.png
-    image: "assets/async-fifo-gds.png",
+    // Final GDS layout from the repo (docs/gds_layout.png), saved as assets/async-fifo-gds.webp
+    image: "assets/async-fifo-gds.webp",
     imageLabel: "Layout / waveform screenshot to be added",
     summary:
       "Parameterized async FIFO with Gray-code CDC, verified end-to-end and submitted to the Tiny Tapeout Sky25A Shuttle.",
