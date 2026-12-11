@@ -115,7 +115,7 @@ const PIPELINE_STAGES = [
   {
     id: "EX",
     label: "EX",
-    desc: "Execute: ALU computes results; hardware multiplier performs multiplication; branch target is resolved.",
+    desc: "Execute: ALU computes results; the Booth–Wallace multiplier handles MUL, MULH, MULHSU and MULHU; branches are resolved and the pipeline flushed when needed.",
   },
   {
     id: "MEM",
@@ -125,7 +125,7 @@ const PIPELINE_STAGES = [
   {
     id: "WB",
     label: "WB",
-    desc: "Write Back: results from ALU, multiplier, or data memory are written back to the destination register.",
+    desc: "Write Back: results from the ALU, multiplier, or data memory are written back to the destination register.",
   },
 ];
 

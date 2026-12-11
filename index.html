@@ -410,7 +410,7 @@
 
       <div class="featured-card reveal fade-in">
         <div class="featured-meta mono">
-          <span>Team project</span>
+          <span>Team project (ongoing)</span>
           <span>Jul 2026 – Present</span>
           <span>Role: Design Lead</span>
         </div>
@@ -420,25 +420,21 @@
             href="https://github.com/Saabiq16/RISC_V_CORE"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="5-Stage Pipelined RV32I Processor Core with Hardware Multiplier — GitHub repository"
+            aria-label="RV32I Processor Core with 5-Stage Pipeline — GitHub repository"
           >
-            5-Stage Pipelined RV32I Processor Core with Hardware Multiplier
+            RV32I Processor Core with 5-Stage Pipeline
           </a>
         </h3>
 
-        <p class="featured-body">
-          Designed the RTL architecture, datapath, and control logic of a 32-bit
-          RISC-V processor in SystemVerilog, starting from a single-cycle
-          baseline and extending it to a 5-stage pipeline (IF, ID, EX, MEM,
-          WB). The hardware multiplier, developed by a teammate, is integrated
-          into the pipeline. Wrote SystemVerilog testbenches and verified
-          instruction execution, branching, and memory operations in Vivado
-          simulation. The pipelined core is functionally working with the
-          multiplier integrated.
-        </p>
+        <ul class="featured-points">
+          <li>Designed a 32-bit RISC-V processor in SystemVerilog with a 5-stage pipeline (IF, ID, EX, MEM, WB), data forwarding, hazard detection and branch flushing.</li>
+          <li>Integrated a 4-stage Booth–Wallace multiplier supporting MUL, MULH, MULHSU and MULHU, with hazard handling.</li>
+          <li>Built bottom-up SystemVerilog testbenches and verified the core with official RISC-V architectural tests and directed assembly programs.</li>
+          <li>In progress: a 4×4 INT8 output-stationary systolic array accelerator with MMIO integration, heading towards ASIC implementation (RTL, synthesis and physical design).</li>
+        </ul>
 
         <div class="featured-status" role="status" aria-label="Project status">
-          Functional: pipelined core with multiplier integrated
+          Ongoing: core working, systolic array accelerator in progress
         </div>
 
         <!-- Interactive pipeline diagram -->
