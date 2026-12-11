@@ -72,7 +72,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
 
   // ---- Die with procedural standard-cell texture ----
   function cellTexture() {
-    const s = 1024, c = document.createElement("canvas"); c.width = c.height = s;
+    const s = 512, c = document.createElement("canvas"); c.width = c.height = s;
     const g = c.getContext("2d");
     g.fillStyle = "#070b18"; g.fillRect(0, 0, s, s);
     const row = 16;
@@ -114,7 +114,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
 
   // ---- Metal layers: instanced Manhattan traces ----
   const traceGeo = new THREE.BoxGeometry(1, 0.05, 0.1);
-  const perLayer = lite ? 450 : 1100;
+  const perLayer = lite ? 350 : 650;
   const STEP = 0.35;
   for (let L = 0; L < LAYERS; L++) {
     const horiz = L % 2 === 0;
@@ -136,7 +136,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
   }
 
   // ---- Routed nets: bright polylines with vias + travelling pulses ----
-  const routes = [], NETS = lite ? 22 : 46;
+  const routes = [], NETS = lite ? 18 : 34;
   for (let n = 0; n < NETS; n++) {
     let L = Math.floor(rnd() * LAYERS), x = (rnd() * 2 - 1) * (D - 2), z = (rnd() * 2 - 1) * (D - 2);
     x = Math.round(x / STEP) * STEP; z = Math.round(z / STEP) * STEP;
@@ -193,6 +193,29 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
   }
   updatePulses(0.001);
 
+  // ---- Clock distribution: H-tree on the top layer + rings rippling out from the core ----
+  const ct = [], CY = LAYER_Y(LAYERS) + 0.1;
+  (function htree(x, z, h, depth, horiz) {
+    if (depth > 3) return;
+    if (horiz) { ct.push(x - h, CY, z, x + h, CY, z); [-1, 1].forEach((k) => htree(x + k * h, z, h / 2, depth + 1, false)); }
+    else { ct.push(x, CY, z - h, x, CY, z + h); [-1, 1].forEach((k) => htree(x, z + k * h, h / 2, depth + 1, true)); }
+  })(0, 0, D * 0.5, 0, true);
+  const cg = new THREE.BufferGeometry(); cg.setAttribute("position", new THREE.Float32BufferAttribute(ct, 3));
+  chip.add(new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: 0xff2d95, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false })));
+  const ringGeo = new THREE.BufferGeometry();
+  ringGeo.setAttribute("position", new THREE.Float32BufferAttribute([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1], 3));
+  const rings = [0, 1, 2].map((i) => {
+    const m = new THREE.LineLoop(ringGeo, new THREE.LineBasicMaterial({ color: 0xff2d95, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    m.position.y = CY; chip.add(m); return m;
+  });
+  function updateRings(time) {
+    rings.forEach((m, i) => {
+      const ph = ((time / 4.5) + i / 3) % 1;
+      m.scale.setScalar(0.5 + ph * (D - 0.8));
+      m.material.opacity = Math.pow(1 - ph, 1.6) * 1.6;
+    });
+  }
+
   // ---- Post: bloom ----
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
@@ -227,6 +250,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
     camera.position.set(p3.x + mx * 1.6, p3.y - my * 1.2, p3.z);
     camera.lookAt(t3);
     chip.rotation.y = time * 0.025;
+    updateRings(time);
     // dim the scene behind text once we leave the hero
     canvas.style.opacity = String(0.95 - Math.min(0.4, sp * 3) + (sp > 0.9 ? 0.1 : 0));
   }
