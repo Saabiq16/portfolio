@@ -134,47 +134,59 @@
   if (!seen) setTimeout(function () { try { localStorage.setItem("voltSeen", "1"); } catch (e) {} buzz(700); offer(TIPS.hero); }, 4000);
 
   // ---------- travel + poses ----------
-  var SIZE = 64, railX = 0, minY = 6, maxY = 400, y = 6, ty = 6, py0 = 6, ang = 0, av = 0, looping = false, settledSince = 0, pose = "top";
+  // top: hangs upside down from a thread (the only time a line is visible)
+  // slide/end: clings to the right edge of the screen like a wall and climbs down as you scroll
+  var SIZE = 64, x = 0, tx = 0, minY = 74, maxY = 400, y = 74, ty = 74, py0 = 74, ang = 0, av = 0, looping = false, settledSince = 0, pose = "top";
+  function hangX() { return innerWidth - 56 - SIZE * 0.5; }          // thread sits a little in from the edge
+  function wallX() { return innerWidth - SIZE * 0.9125; }             // right hand/foot pads touch the screen edge
   function layout() {
     SIZE = innerWidth < 640 ? 52 : 64;
     root.style.setProperty("--vs", SIZE + "px");
-    railX = innerWidth - (innerWidth < 640 ? 12 : 22);
-    minY = 8; maxY = Math.max(minY + 10, innerHeight - 70 - SIZE * 1.2);   // sits above the scroll-to-top button
-    rail.style.right = (innerWidth - railX - 1) + "px";
+    minY = 74; maxY = Math.max(minY + 10, innerHeight - 70 - SIZE * 1.2);   // sits above the scroll-to-top button
   }
   function maxScroll() { return Math.max(1, document.documentElement.scrollHeight - innerHeight); }
   function poseFor() { var m = maxScroll(); return scrollY < 40 ? "top" : scrollY > m - 40 ? "end" : "slide"; }
   function setPose(p) {
     if (p === pose) return;
     root.classList.remove("pose-" + pose); pose = p; root.classList.add("pose-" + p);
+    rail.classList.toggle("on", p === "top");
     if (!reduced) { pulse(p === "end" ? "hop" : "buzz", p === "end" ? 700 : 500); }
   }
-  function targetFor() { return minY + Math.min(1, scrollY / maxScroll()) * (maxY - minY); }
+  function targetY() { return pose === "top" ? minY : minY + Math.min(1, scrollY / maxScroll()) * (maxY - minY); }
   function apply() {
-    root.style.transform = "translate3d(" + (railX - SIZE * 0.85).toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+    root.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
     swing.style.transform = "rotate(" + ang.toFixed(2) + "deg)";
+    if (pose === "top") {                                             // thread from the top of the screen to Volt's feet
+      rail.style.left = (x + SIZE * 0.5 - 1) + "px"; rail.style.height = (y + SIZE * 1.2 * 0.1).toFixed(1) + "px";
+    }
   }
-  function tick() {
-    y += (ty - y) * 0.11;
+  function tick(now) {
+    x += (tx - x) * 0.12; y += (ty - y) * 0.11;
     var vy = y - py0; py0 = y;
-    if (pose === "end") { av += -0.2 * ang - 0.3 * av; }                 // sitting: no swing
-    else av += (-0.07 * ang - 0.05 * av) - vy * 0.12;                    // pendulum around the gripping hand
-    ang += av; if (ang > 30) { ang = 30; av *= -0.4; } if (ang < -30) { ang = -30; av *= -0.4; }
-    root.classList.toggle("moving", Math.abs(vy) > 0.5);
-    if (Math.abs(vy) > 0.5 || Math.abs(ang) > 0.25 || Math.abs(av) > 0.03) settledSince = 0;
+    var lim = pose === "top" ? 28 : pose === "slide" ? 7 : 0;
+    if (pose === "top") av += -0.05 * (ang - 4 * Math.sin((now || 0) / 650)) - 0.04 * av - vy * 0.12;   // gentle sway on the thread
+    else av += -0.2 * ang - 0.3 * av;                                                                  // clinging: stays put on the wall
+    ang += av; if (ang > lim) { ang = lim; av *= -0.4; } if (ang < -lim) { ang = -lim; av *= -0.4; }
+    root.classList.toggle("moving", Math.abs(vy) > 0.5 && pose === "slide");
+    var active = Math.abs(vy) > 0.5 || Math.abs(ang) > 0.25 || Math.abs(av) > 0.03 || Math.abs(tx - x) > 0.5;
+    if (active || (pose === "top" && !document.hidden)) settledSince = 0;
     else if (!settledSince) settledSince = Date.now();
     apply();
     if (settledSince && Date.now() - settledSince > 200) { looping = false; return; }
     requestAnimationFrame(tick);
   }
-  function go() { setPose(poseFor()); ty = targetFor(); if (!looping) { looping = true; requestAnimationFrame(tick); } }
+  function go() {
+    setPose(poseFor()); ty = targetY(); tx = pose === "top" ? hangX() : wallX();
+    if (!looping) { looping = true; requestAnimationFrame(tick); }
+  }
 
   layout();
   if (!reduced) {
     addEventListener("scroll", function () { wake(); go(); }, { passive: true });
     addEventListener("resize", function () { layout(); go(); });
   } else { root.classList.add("still"); }
-  pose = ""; setPose(poseFor()); y = py0 = ty = targetFor(); apply();
+  pose = ""; setPose(poseFor()); y = py0 = ty = targetY(); x = tx = pose === "top" ? hangX() : wallX(); apply();
+  if (!reduced) { looping = true; requestAnimationFrame(tick); }
 
   // ---------- idle life: random cute moves, then a nap (hanging only) ----------
   if (!reduced) {

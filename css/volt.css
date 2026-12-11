@@ -1,6 +1,7 @@
 /* Volt: a square chip-bot guide hanging on a wire at the right edge. SVG + CSS; JS only moves it. */
 #volt { --vs: 64px; position: fixed; left: 0; top: 0; z-index: 950; width: var(--vs); height: calc(var(--vs) * 1.2); font-family: var(--mono); will-change: transform; pointer-events: none; }
-#volt .v-swing { width: 100%; height: 100%; transform-origin: 85% 31%; will-change: transform; }
+#volt .v-swing { width: 100%; height: 100%; transform-origin: 50% 9%; will-change: transform; }
+#volt:not(.pose-top) .v-swing { transform-origin: 50% 50%; }
 #volt-btn { all: unset; pointer-events: auto; cursor: pointer; display: block; width: 100%; height: 100%; border-radius: 12px; }
 #volt-btn:focus-visible { outline: 2px solid var(--blue-soft); outline-offset: 3px; }
 #volt svg { width: 100%; height: 100%; overflow: visible; display: block; }
@@ -23,32 +24,35 @@
 #volt .v-zzz { opacity: 0; font-size: 9px; fill: #9fd0ff; font-weight: 700; }
 #volt .v-buzz { opacity: 0; }
 
-/* ---- pose 1: hanging from the top, one hand on the wire, knees tucked ---- */
-#volt.pose-top .v-arm-r { transform: rotate(168deg); }
-#volt.pose-top .v-arm-l { transform: rotate(28deg); }
-#volt.pose-top .v-foot-a { transform: rotate(-28deg); }
-#volt.pose-top .v-foot-b { transform: rotate(48deg) scaleY(.7); }
-/* ---- pose 2: sliding down the wire, free arm flung out, one leg kicked ---- */
-#volt.pose-slide .v-arm-r { transform: rotate(168deg); }
-#volt.pose-slide .v-arm-l { transform: rotate(108deg); }
-#volt.pose-slide .v-foot-a { transform: rotate(-62deg); }
-#volt.pose-slide .v-foot-b { transform: rotate(24deg); }
-#volt.pose-slide .v-flip { transform: rotate(-9deg); }
-/* ---- pose 3: crouched at the end, one hand down, looking at you ---- */
-#volt.pose-end .v-arm-r { transform: rotate(-38deg); }
+/* ---- pose 1: upside down on a thread, hands and feet gripping it, legs bent out ---- */
+#volt.pose-top .v-flip { transform: rotate(180deg); }
+#volt.pose-top .v-arm-l { transform: rotate(-34deg); }
+#volt.pose-top .v-arm-r { transform: rotate(34deg); }
+#volt.pose-top .v-foot-a { transform: rotate(-24deg) scaleY(.85); }
+#volt.pose-top .v-foot-b { transform: rotate(24deg) scaleY(.85); }
+/* ---- pose 2: clinging to the right screen edge like a wall, climbing down ---- */
+#volt.pose-slide .v-flip { transform: rotate(7deg); }
+#volt.pose-slide .v-arm-r { transform: rotate(-32deg); }
+#volt.pose-slide .v-arm-l { transform: rotate(120deg); }
+#volt.pose-slide .v-foot-a { transform: rotate(-52deg); }
+#volt.pose-slide .v-foot-b { transform: rotate(-12deg); }
+/* ---- pose 3: crouched against the wall at the end, one hand down ---- */
+#volt.pose-end .v-flip { transform: rotate(7deg); }
+#volt.pose-end .v-arm-r { transform: rotate(-34deg); }
 #volt.pose-end .v-arm-l { transform: rotate(40deg); }
 #volt.pose-end .v-foot-a { transform: rotate(78deg) scaleY(.62); }
 #volt.pose-end .v-foot-b { transform: rotate(-78deg) scaleY(.62); }
-#volt.pose-end .v-flip { transform: rotate(-5deg); }
 #volt.pose-end .v-body { animation: voltSit 3s ease-in-out infinite; }
 
 /* scrolling: legs scissor-kick */
 #volt.moving.pose-slide .v-foot-a { animation: voltKickA .38s ease-in-out infinite alternate; }
 #volt.moving.pose-slide .v-foot-b { animation: voltKickB .38s ease-in-out infinite alternate; }
+#volt.moving.pose-slide .v-arm-l { animation: voltClimbL .38s ease-in-out infinite alternate; }
+#volt.moving.pose-slide .v-arm-r { animation: voltClimbR .38s ease-in-out infinite alternate-reverse; }
 #volt.moving .v-body { animation: voltSlide .5s ease-in-out infinite; }
 
 /* one-shot moves */
-#volt.wave:not(.pose-end) .v-arm-l { animation: voltWaveL .9s ease-in-out 2; }
+#volt.wave:not(.pose-end):not(.pose-top) .v-arm-l { animation: voltWaveL .9s ease-in-out 2; }
 #volt.wave .v-mouth-open, #volt.happy .v-mouth-open { display: inline; }
 #volt.wave .v-mouth, #volt.happy .v-mouth { display: none; }
 #volt.hop .v-body { animation: voltHop .7s cubic-bezier(.3,.7,.4,1); }
@@ -76,8 +80,10 @@
 @keyframes voltLed { 0%,100% { opacity: .5 } 50% { opacity: 1 } }
 @keyframes voltBlink { 0%,93%,100% { transform: scaleY(1) } 96% { transform: scaleY(.08) } }
 @keyframes voltSlide { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-3px) rotate(2deg) } }
-@keyframes voltKickA { from { transform: rotate(-64deg) } to { transform: rotate(-30deg) scaleY(.9) } }
-@keyframes voltKickB { from { transform: rotate(38deg) } to { transform: rotate(6deg) scaleY(.9) } }
+@keyframes voltKickA { from { transform: rotate(-60deg) } to { transform: rotate(-28deg) scaleY(.9) } }
+@keyframes voltKickB { from { transform: rotate(-26deg) scaleY(.9) } to { transform: rotate(-4deg) } }
+@keyframes voltClimbL { from { transform: rotate(104deg) } to { transform: rotate(150deg) } }
+@keyframes voltClimbR { from { transform: rotate(-22deg) } to { transform: rotate(-60deg) } }
 @keyframes voltWaveL { 0%,100% { transform: rotate(28deg) } 50% { transform: rotate(150deg) } }
 @keyframes voltHop { 0% { transform: scale(1.1,.88) } 25% { transform: translateY(-14px) scale(.94,1.08) } 55% { transform: translateY(0) scale(1.1,.88) } 100% { transform: scale(1,1) } }
 @keyframes voltDance { 0%,100% { transform: rotate(-8deg) } 50% { transform: rotate(8deg) translateY(-4px) } }
@@ -89,13 +95,10 @@
 @keyframes voltSleep { 0%,100% { transform: scale(1,1) translateY(2px) } 50% { transform: scale(1.03,.97) translateY(2px) } }
 @keyframes voltZzz { 0% { opacity: 0; transform: translate(0,0) } 30% { opacity: 1 } 100% { opacity: 0; transform: translate(8px,-14px) } }
 
-/* the wire: a thin glowing trace down the right edge */
-#volt-rail { position: fixed; top: 0; bottom: 0; width: 2px; z-index: 940; pointer-events: none; opacity: .45;
-  background: linear-gradient(180deg, #3a7bff, #ff4fa6 50%, #3a7bff);
-  box-shadow: 0 0 8px rgba(60,130,255,.5); }
-#volt-rail::after { content: ""; position: absolute; left: -2px; width: 6px; height: 60px; border-radius: 3px;
-  background: linear-gradient(180deg, transparent, rgba(255,255,255,.8), transparent); animation: voltPulse 3.6s linear infinite; }
-@keyframes voltPulse { from { top: -60px } to { top: 100% } }
+/* the thread: only visible while hanging at the top; gone as soon as you scroll */
+#volt-rail { position: fixed; top: 0; left: 0; width: 2px; height: 0; z-index: 940; pointer-events: none; opacity: 0; transition: opacity .25s ease;
+  background: linear-gradient(180deg, rgba(160,190,255,.15), #9fbcff); box-shadow: 0 0 6px rgba(120,160,255,.6); }
+#volt-rail.on { opacity: .85; }
 
 /* speech bubble opens to the left, small and out of the way */
 #volt-bubble {
@@ -116,5 +119,5 @@
 }
 #volt-bubble button:hover { background: rgba(30,107,255,.35); }
 #volt-bubble button.ghost { background: transparent; border-color: rgba(255,255,255,.18); color: var(--text-muted, #9aa); }
-@media (prefers-reduced-motion: reduce) { #volt *, #volt { animation: none !important; } #volt-bubble { transition: none; } #volt-rail::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { #volt *, #volt { animation: none !important; } #volt-bubble { transition: none; } }
 @media print { #volt, #volt-rail { display: none; } }
