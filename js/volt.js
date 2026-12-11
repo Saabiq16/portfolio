@@ -160,7 +160,9 @@
       rail.style.left = (x + SIZE * 0.5 - 1) + "px"; rail.style.height = (y + SIZE * 1.2 * 0.1).toFixed(1) + "px";
     }
   }
+  var calm = false, skipT = false;
   function tick(now) {
+    if (calm && (skipT = !skipT)) { requestAnimationFrame(tick); return; }   // idle sway at half rate
     x += (tx - x) * 0.12; y += (ty - y) * 0.11;
     var vy = y - py0; py0 = y;
     var lim = pose === "top" ? 28 : pose === "slide" ? 7 : 0;
@@ -169,6 +171,7 @@
     ang += av; if (ang > lim) { ang = lim; av *= -0.4; } if (ang < -lim) { ang = -lim; av *= -0.4; }
     root.classList.toggle("moving", Math.abs(vy) > 0.5 && pose === "slide");
     var active = Math.abs(vy) > 0.5 || Math.abs(ang) > 0.25 || Math.abs(av) > 0.03 || Math.abs(tx - x) > 0.5;
+    calm = !active;
     if (active || (pose === "top" && !document.hidden)) settledSince = 0;
     else if (!settledSince) settledSince = Date.now();
     apply();
