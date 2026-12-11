@@ -125,3 +125,16 @@ html.js .reveal.settled { transition-delay: 0s !important; }
 .project-card img { filter: saturate(1.05) contrast(1.03); }
 /* Buttons: soft physical glow + press */
 .btn:active { transform: translateY(1px) scale(.98) !important; }
+
+/* ---------- 3D chip scene (lazy; replaces the SVG background once running) ---------- */
+#chip3d-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; animation: chipFade 1.4s ease; }
+@keyframes chipFade { from { opacity: 0; } }
+html.chip3d-on #fx-bg { display: none; }
+html.chip3d-on body::before {
+  content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(5,6,11,.72) 0%, rgba(5,6,11,.25) 55%, rgba(5,6,11,0) 100%);
+}
+/* visibility (not display) so the hero layout does not shift when the 3D scene arrives */
+html.chip3d-on .hero-visual-slot { visibility: hidden; }
+html.chip3d-on #nav { background: rgba(8, 9, 14, .92); }
+html.chip3d-on #cine-vignette { background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.5) 100%); }
