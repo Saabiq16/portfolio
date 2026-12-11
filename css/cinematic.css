@@ -1,0 +1,143 @@
+/* ============================================================
+   CINEMATIC LAYER — additive. Everything here is disabled under
+   prefers-reduced-motion (see bottom) and degrades without JS.
+   ============================================================ */
+
+/* Scroll progress bar */
+#cine-progress {
+  position: fixed; top: 0; left: 0; height: 2px; width: 100%;
+  transform-origin: 0 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--blue), var(--hot));
+  box-shadow: 0 0 12px rgba(30,107,255,.7), 0 0 12px rgba(255,45,149,.5);
+  z-index: 1500; pointer-events: none; will-change: transform;
+}
+
+/* Vignette + scanline film layer */
+#cine-vignette {
+  position: fixed; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px);
+}
+
+/* Intro: letterbox bars + boot text */
+#cine-intro {
+  position: fixed; inset: 0; z-index: 2000; background: #050507;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity .6s ease .55s, visibility 0s linear 1.2s;
+}
+#cine-intro::before, #cine-intro::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 50%;
+  background: #000; transition: transform .9s cubic-bezier(.77,0,.18,1) .35s;
+}
+#cine-intro::before { top: 0; transform-origin: top; }
+#cine-intro::after  { bottom: 0; transform-origin: bottom; }
+.cine-intro-text {
+  position: relative; z-index: 1; font-family: var(--mono);
+  font-size: .8rem; letter-spacing: .3em; color: var(--blue-soft);
+  text-transform: uppercase; text-align: center;
+  animation: cineBoot 1.1s ease forwards;
+}
+.cine-intro-text b { display:block; margin-top:.9rem; height:1px; width:0; background:linear-gradient(90deg,var(--blue),var(--hot)); animation: cineLine 1s ease .1s forwards; }
+@keyframes cineBoot { 0%{opacity:0;letter-spacing:.6em} 40%{opacity:1} 100%{opacity:1;letter-spacing:.3em} }
+@keyframes cineLine { to { width: 100%; } }
+#cine-intro.done { opacity: 0; visibility: hidden; pointer-events: none; }
+#cine-intro.done .cine-intro-text { opacity: 0; transition: opacity .2s; }
+#cine-intro.done::before { transform: scaleY(0); }
+#cine-intro.done::after  { transform: scaleY(0); }
+
+/* Hero: hold headline animation until intro is done, then parallax */
+html.cine-wait .hero-headline-line { animation-play-state: paused; }
+.hero-content { will-change: transform, opacity; }
+#hero-layout-frame { will-change: transform; }
+.hero-layout-frame::after, #hero-layout-frame::after { pointer-events: none; }
+
+/* Glitch-sweep light bar across hero headline */
+.hero-display-headline { position: relative; }
+.hero-display-headline::after {
+  content: ""; position: absolute; top: -10%; bottom: -10%; width: 18%; left: -30%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent);
+  transform: skewX(-18deg); mix-blend-mode: overlay; pointer-events: none;
+  animation: cineSweep 3.2s cubic-bezier(.5,0,.2,1) 1.6s 1 both;
+}
+@keyframes cineSweep { from{left:-30%} to{left:130%} }
+
+/* Section headings: clip-path wipe + hairline draw */
+html.js .section-title {
+  clip-path: inset(0 100% 0 0); transition: clip-path 1s cubic-bezier(.16,1,.3,1) .15s;
+}
+html.js .section-heading-wrap.visible .section-title { clip-path: inset(0 0 0 0); }
+html.js .section-hairline { transform-origin: 0 50%; transform: scaleX(0); transition: transform 1.1s cubic-bezier(.16,1,.3,1) .1s; }
+html.js .section-heading-wrap.visible .section-hairline { transform: scaleX(1); }
+
+/* Staggered reveal for grids/lists (index set by JS) */
+html.js .reveal[style*="--i"] { transition-delay: calc(var(--i) * 90ms); }
+html.js .project-card.reveal, html.js .timeline-entry.reveal {
+  transform: translateY(40px) scale(.97);
+}
+html.js .project-card.reveal.visible, html.js .timeline-entry.reveal.visible { transform: none; }
+/* after reveal completes, drop the delay so hovers feel instant */
+html.js .reveal.settled { transition-delay: 0s !important; }
+
+/* Card tilt + cursor spotlight */
+.cine-tilt {
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+  transform-style: preserve-3d;
+}
+.cine-tilt:hover {
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px) !important;
+  transition: transform .12s ease-out, box-shadow .25s ease;
+}
+.cine-tilt::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity .3s;
+  background: radial-gradient(360px circle at var(--mx) var(--my), rgba(120,170,255,.16), transparent 60%);
+  z-index: 1;
+}
+.cine-tilt:hover::before { opacity: 1; }
+.project-card, .featured-card, .edu-card, .leadership-item, .contact-item { position: relative; }
+
+/* Magnetic buttons */
+.btn { will-change: transform; }
+
+/* Project image slow zoom on hover */
+.project-card img { transition: transform .9s cubic-bezier(.16,1,.3,1); }
+.project-card:hover img { transform: scale(1.06); }
+
+/* Floating hero chip */
+@keyframes cineFloat { 0%,100%{translate:0 0} 50%{translate:0 -10px} }
+.hero-layout-frame { animation: cineFloat 7s ease-in-out infinite; }
+
+/* Lightweight focus on touch devices: no tilt */
+@media (hover: none) { .cine-tilt::before { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #cine-intro, #cine-vignette::after, .hero-display-headline::after { display: none !important; }
+  html.js .section-title { clip-path: none !important; }
+  html.js .section-hairline { transform: none !important; }
+  .hero-layout-frame { animation: none !important; }
+  .cine-tilt:hover { transform: none !important; }
+  #cine-progress { transition: none; }
+}
+
+/* ---------- Depth background ---------- */
+#depth-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { #depth-canvas { opacity: .6; } }
+
+/* ---------- Physical realism for cards: layered shadows, glass sheen, rim light ---------- */
+.featured-card, .project-card, .edu-card, .leadership-item, .contact-item {
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.07) inset,          /* top rim light */
+    0 -1px 0 rgba(0,0,0,.4) inset,
+    0 2px 4px rgba(0,0,0,.35),
+    0 12px 28px rgba(0,0,0,.4),
+    0 32px 64px rgba(0,0,0,.3);                    /* contact + ambient + cast shadow */
+}
+.project-card::after, .featured-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: linear-gradient(115deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 35%);
+}
+/* Images: slight depth-of-field vignette */
+.project-card img { filter: saturate(1.05) contrast(1.03); }
+/* Buttons: soft physical glow + press */
+.btn:active { transform: translateY(1px) scale(.98) !important; }
