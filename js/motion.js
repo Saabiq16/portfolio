@@ -53,7 +53,6 @@
     headline = $(".hero-display-headline");
     $$(".hero-headline-line").forEach(function (line, li) {
       splitChars(line);
-      $$(".mo-ch", line).forEach(function (c, i) { c.style.setProperty("--k", ((i * 7 + li * 3) % 5) - 2); });  // scroll-scatter direction
       var fit = function () {
         var lw = line.offsetWidth;
         $$(".mo-ch", line).forEach(function (c) { c.style.setProperty("--lw", lw + "px"); c.style.setProperty("--cx", c.offsetLeft + "px"); });
