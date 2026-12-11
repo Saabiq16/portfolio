@@ -106,7 +106,7 @@
   }
 
   function frame(t) {
-    if (!running) return;
+    if (!running || window.__chip3d) return;
     var dt = t - last; last = t;
     // adaptive quality: if frames are slow for a while, stop pulses/halve work by skipping frames
     if (dt > 40) slow++; else if (slow > 0) slow--;
