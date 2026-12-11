@@ -52,15 +52,6 @@ html.cine-wait .hero-headline-line { animation-play-state: paused; }
 #hero-layout-frame { will-change: transform; }
 .hero-layout-frame::after, #hero-layout-frame::after { pointer-events: none; }
 
-/* Glitch-sweep light bar across hero headline */
-.hero-display-headline { position: relative; }
-.hero-display-headline::after {
-  content: ""; position: absolute; top: -10%; bottom: -10%; width: 18%; left: -30%;
-  background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent);
-  transform: skewX(-18deg); mix-blend-mode: overlay; pointer-events: none;
-  animation: cineSweep 3.2s cubic-bezier(.5,0,.2,1) 1.6s 1 both;
-}
-@keyframes cineSweep { from{left:-30%} to{left:130%} }
 
 /* Section headings: clip-path wipe + hairline draw */
 html.js .section-title {
@@ -112,7 +103,7 @@ html.js .reveal.settled { transition-delay: 0s !important; }
 @media (hover: none) { .cine-tilt::before { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  #cine-intro, #cine-vignette::after, .hero-display-headline::after { display: none !important; }
+  #cine-intro, #cine-vignette::after { display: none !important; }
   html.js .section-title { clip-path: none !important; }
   html.js .section-hairline { transform: none !important; }
   .hero-layout-frame { animation: none !important; }
@@ -144,7 +135,6 @@ html.js .reveal.settled { transition-delay: 0s !important; }
 
 /* ---------- 3D chip scene ---------- */
 #chip3d-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
-html.chip3d-on #ambient-system-canvas { opacity: .16; }
 /* keep body copy legible over the 3D scene */
 html.chip3d-on body::before {
   content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;

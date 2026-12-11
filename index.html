@@ -35,12 +35,6 @@
   <!-- Ambient background glow orbs and faint noise overlay -->
    <body>
 
-  <!-- Living Silicon background simulation -->
-  <canvas
-    id="ambient-system-canvas"
-    aria-hidden="true"
-  ></canvas>
-
   <!-- Ambient background glow orbs and faint noise overlay -->
   <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
   <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
@@ -749,7 +743,6 @@
   </button>
 
   <script src="js/main.js"></script>
-  <script src="js/ambient-system.js"></script>
   <script src="js/depth.js"></script>
   <!-- 3D scene is loaded after the page is interactive so it never blocks first paint.
        Rebuild bundle: esbuild js/chip3d.js --bundle --minify --format=esm --alias:three=./js/vendor/three.module.min.js --outfile=js/chip3d.bundle.js -->
