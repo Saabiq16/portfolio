@@ -16,8 +16,7 @@
 #cine-vignette {
   position: fixed; inset: 0; z-index: 3; pointer-events: none;
   background:
-    radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px);
+    radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);
 }
 
 /* Intro: letterbox bars + boot text */

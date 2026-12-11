@@ -41,14 +41,14 @@ html.mo .hero-headline-line .mo-ch {
 html.mo .hero-headline-line-1 .mo-ch { background-image: linear-gradient(90deg, #FFFFFF 15%, var(--blue) 85%); }
 html.mo .hero-headline-line-2 .mo-ch { background-image: linear-gradient(90deg, #FFFFFF 10%, var(--hot) 85%); }
 html.mo .hero-headline-line .mo-ch {
-  opacity: 0; transform: translateY(.9em) rotateX(-90deg) scale(.6); filter: blur(6px);
+  opacity: 0; transform: translateY(.6em);
   transform-origin: 50% 100%;
-  animation: moChar .8s cubic-bezier(.16,1,.3,1) forwards;
-  animation-delay: calc(var(--ci) * 42ms + var(--ld, 0ms));
+  animation: moChar .6s cubic-bezier(.16,1,.3,1) forwards;
+  animation-delay: calc(var(--ci) * 30ms + var(--ld, 0ms));
 }
 html.mo .hero-headline-line-2 .mo-ch { --ld: 220ms; }
 html.mo.cine-wait .hero-headline-line .mo-ch { animation-play-state: paused; }
-@keyframes moChar { to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes moChar { to { opacity: 1; transform: none; } }
 
 html.mo .hero-eyebrow, html.mo .hero-info-block > *, html.mo .hero-actions .btn {
   opacity: 0; animation: moRise .8s cubic-bezier(.16,1,.3,1) forwards;
@@ -238,15 +238,14 @@ html.fx-off .fx-p path { animation-play-state: paused; }
 .mo-paused, .mo-paused *, .mo-paused *::before, .mo-paused *::after { animation-play-state: paused !important; }
 
 /* Hero: scroll-linked scatter (one CSS var from the shared scroll hook) + animated technical lines */
-html.mo:not(.mo-lite) .hero-headline-line .mo-ch { translate: 0 calc(var(--hp, 0) * var(--k, 0) * 46px); rotate: calc(var(--hp, 0) * var(--k, 0) * 7deg); }
-html.mo:not(.mo-lite) #mo-hero-grid { transform: translate3d(0, calc(var(--hp, 0) * -60px), 0); }
+html.mo:not(.mo-lite) #mo-hero-grid { transform: translate3d(0, calc(var(--hp, 0) * -40px), 0); }
 #mo-hero-grid svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
-#mo-hero-grid svg path { stroke: url(#mo-hg); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .55;
+#mo-hero-grid svg path { stroke: url(#mo-hg); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .35;
   stroke-dasharray: 100; stroke-dashoffset: 100; animation: moTrace 7s cubic-bezier(.65,0,.35,1) infinite; }
 #mo-hero-grid svg path:nth-of-type(2) { animation-delay: 1.4s; }
 #mo-hero-grid svg path:nth-of-type(3) { animation-delay: 2.8s; }
 #mo-hero-grid svg path:nth-of-type(4) { animation-delay: 4.2s; }
-@keyframes moTrace { 0% { stroke-dashoffset: 100; opacity: 0; } 12% { opacity: .7; } 55% { stroke-dashoffset: 0; opacity: .7; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+@keyframes moTrace { 0% { stroke-dashoffset: 100; opacity: 0; } 12% { opacity: .45; } 55% { stroke-dashoffset: 0; opacity: .45; } 100% { stroke-dashoffset: -100; opacity: 0; } }
 #mo-hero-grid { opacity: .9; transition: none; }
 #mo-hero-grid::before { content: ""; position: absolute; inset: 0;
   background-image: linear-gradient(rgba(90,168,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(90,168,255,.5) 1px, transparent 1px);

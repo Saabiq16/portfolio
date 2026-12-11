@@ -14,7 +14,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
   // Keep phones, low-memory devices and data-saver users on the light SVG/CSS background.
   const cn = navigator.connection || {};
   if (lite || cn.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2)) return;
-  const strong = (navigator.hardwareConcurrency || 4) >= 8 && (!navigator.deviceMemory || navigator.deviceMemory >= 8);
+  const strong = false;   // bloom disabled: the costliest pass, not worth it for a background
 
   let renderer;
   try {
@@ -24,6 +24,10 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
 
   const canvas = renderer.domElement;
   canvas.id = "chip3d-canvas"; canvas.setAttribute("aria-hidden", "true");
+  // Self-styled so the scene can never render as an in-flow block if a stylesheet is stale/cached.
+  canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block";
+  const fx = document.getElementById("fx-bg"); if (fx) fx.remove();     // SVG fallback no longer needed once 3D runs
+  const slot = document.querySelector(".hero-visual-slot"); if (slot) { slot.style.visibility = "hidden"; const f = slot.querySelector(".hero-layout-frame"); if (f) f.style.animation = "none"; }
   document.body.insertBefore(canvas, document.body.firstChild);
   window.__chip3d = true;
   const old = document.getElementById("depth-canvas"); if (old) old.remove();
@@ -53,7 +57,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
 
   const padGeo = new THREE.BoxGeometry(0.34, 0.06, 0.34);
   const pads = [];
-  const PAD = lite ? 28 : 40;
+  const PAD = 32;
   for (let i = 0; i < PAD; i++) {
     const t = -D + (i + 0.5) * (D * 2) / PAD;
     pads.push([t, -D - 2.2], [t, D + 2.2], [-D - 2.2, t], [D + 2.2, t]);
@@ -118,7 +122,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
 
   // ---- Metal layers: instanced Manhattan traces ----
   const traceGeo = new THREE.BoxGeometry(1, 0.05, 0.1);
-  const perLayer = lite ? 350 : 650;
+  const perLayer = 380;
   const STEP = 0.35;
   for (let L = 0; L < LAYERS; L++) {
     const horiz = L % 2 === 0;
@@ -140,7 +144,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
   }
 
   // ---- Routed nets: bright polylines with vias + travelling pulses ----
-  const routes = [], NETS = lite ? 18 : 34;
+  const routes = [], NETS = 22;
   for (let n = 0; n < NETS; n++) {
     let L = Math.floor(rnd() * LAYERS), x = (rnd() * 2 - 1) * (D - 2), z = (rnd() * 2 - 1) * (D - 2);
     x = Math.round(x / STEP) * STEP; z = Math.round(z / STEP) * STEP;
@@ -232,7 +236,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
   function draw() { if (tier === 0) composer.render(); else renderer.render(scene, camera); }
 
   function resize() {
-    const dpr = tier === 0 ? Math.min(devicePixelRatio || 1, 1) : tier === 1 ? 1 : 0.75;
+    const dpr = tier === 0 ? Math.min(devicePixelRatio || 1, 1) : tier === 1 ? 0.85 : 0.65;
     renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false);
     composer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight);
     if (bloom) bloom.setSize(Math.round(innerWidth * dpr / 2), Math.round(innerHeight * dpr / 2));
@@ -271,7 +275,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
   function frame(now) {
     if (!running) return;
     // half rate when the user is idle (nothing is moving except slow pulses) or on the lowest tier
-    const thr = tier === 2 || now - lastAct > 1500;
+    const thr = tier === 2 || now - lastAct > 1200;
     if (thr) { skip = !skip; if (skip) { requestAnimationFrame(frame); return; } }
     const raw = now - last;
     const dt = Math.min(0.05, raw / 1000); last = now;
