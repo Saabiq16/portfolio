@@ -10,10 +10,10 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
 
 (function () {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lite = innerWidth < 760 || matchMedia("(pointer: coarse)").matches;
-  // Keep phones, low-memory devices and data-saver users on the light SVG/CSS background.
+  const phone = innerWidth < 760 || matchMedia("(pointer: coarse)").matches;   // phones get a lighter scene: fewer instances, low resolution, no bloom, auto sway
+  // Low-memory devices and data-saver users keep the light SVG/CSS background.
   const cn = navigator.connection || {};
-  if (lite || cn.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2)) return;
+  if (cn.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2)) return;
   const strong = false;   // bloom disabled: the costliest pass, not worth it for a background
 
   let renderer;
@@ -57,7 +57,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
 
   const padGeo = new THREE.BoxGeometry(0.34, 0.06, 0.34);
   const pads = [];
-  const PAD = 32;
+  const PAD = phone ? 18 : 32;
   for (let i = 0; i < PAD; i++) {
     const t = -D + (i + 0.5) * (D * 2) / PAD;
     pads.push([t, -D - 2.2], [t, D + 2.2], [-D - 2.2, t], [D + 2.2, t]);
@@ -122,7 +122,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
 
   // ---- Metal layers: instanced Manhattan traces ----
   const traceGeo = new THREE.BoxGeometry(1, 0.05, 0.1);
-  const perLayer = 380;
+  const perLayer = phone ? 170 : 380;
   const STEP = 0.35;
   for (let L = 0; L < LAYERS; L++) {
     const horiz = L % 2 === 0;
@@ -144,7 +144,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
   }
 
   // ---- Routed nets: bright polylines with vias + travelling pulses ----
-  const routes = [], NETS = 22;
+  const routes = [], NETS = phone ? 12 : 22;
   for (let n = 0; n < NETS; n++) {
     let L = Math.floor(rnd() * LAYERS), x = (rnd() * 2 - 1) * (D - 2), z = (rnd() * 2 - 1) * (D - 2);
     x = Math.round(x / STEP) * STEP; z = Math.round(z / STEP) * STEP;
@@ -236,11 +236,12 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
   function draw() { if (tier === 0) composer.render(); else renderer.render(scene, camera); }
 
   function resize() {
-    const dpr = tier === 0 ? Math.min(devicePixelRatio || 1, 1) : tier === 1 ? 0.85 : 0.65;
+    const dpr = phone ? (tier === 2 ? 0.45 : 0.6) : tier === 0 ? Math.min(devicePixelRatio || 1, 1) : tier === 1 ? 0.85 : 0.65;
     renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false);
     composer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight);
     if (bloom) bloom.setSize(Math.round(innerWidth * dpr / 2), Math.round(innerHeight * dpr / 2));
     camera.aspect = innerWidth / innerHeight;
+    camera.fov = camera.aspect < 1 ? 42 + (1 - camera.aspect) * 40 : 42;   // portrait: wider view so the die is not cropped
     camera.setViewOffset && camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
@@ -286,6 +287,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
       slowFrames = ema > (tier === 0 ? 24 : 36) ? slowFrames + 1 : 0;
       if (slowFrames > 40) { tier++; slowFrames = 0; ema = 16; resize(); }
     }
+    if (phone) { const ts = (now - t0) / 1000; tmx = Math.sin(ts * 0.25) * 0.35; tmy = Math.cos(ts * 0.2) * 0.2; }
     sp += (spT - sp) * Math.min(1, dt * 4); mx += (tmx - mx) * Math.min(1, dt * 3); my += (tmy - my) * Math.min(1, dt * 3);
     updatePulses(dt);
     place((now - t0) / 1000, Math.min(1, (now - t0) / 2600));
