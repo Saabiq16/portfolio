@@ -28,10 +28,10 @@
   />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Unbounded:wght@400;600;700;800;900&display=swap" rel="stylesheet" /></noscript>
 
-  <link rel="stylesheet" href="css/style.css?v=20261212c" />
-  <link rel="stylesheet" href="css/cinematic.css?v=20261212c" />
-  <link rel="stylesheet" href="css/volt.css?v=20261212c" />
-  <link rel="stylesheet" href="css/motion.css?v=20261212c" />
+  <link rel="stylesheet" href="css/style.css?v=20261212d" />
+  <link rel="stylesheet" href="css/cinematic.css?v=20261212d" />
+  <link rel="stylesheet" href="css/volt.css?v=20261212d" />
+  <link rel="stylesheet" href="css/motion.css?v=20261212d" />
 </head>
 
 <body>
@@ -85,14 +85,12 @@
     <canvas id="hero-canvas" aria-hidden="true"></canvas>
 
     <div class="hero-dev" aria-hidden="true">
+      <div class="dv-photo"><img src="assets/dev-portrait.webp" width="450" height="560" alt="" decoding="async" fetchpriority="low"><i class="dv-scan"></i></div>
       <svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg" focusable="false">
         <defs>
           <linearGradient id="dvPanel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16306e" stop-opacity=".55"/><stop offset="1" stop-color="#3a1048" stop-opacity=".45"/></linearGradient>
           <linearGradient id="dvStream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa8ff"/><stop offset="1" stop-color="#ff2d95"/></linearGradient>
-          <linearGradient id="dvShirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#93a6c0"/><stop offset="1" stop-color="#667a97"/></linearGradient>
-          <radialGradient id="dvGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5aa8ff" stop-opacity=".35"/><stop offset="1" stop-color="#5aa8ff" stop-opacity="0"/></radialGradient>
         </defs>
-        <ellipse cx="190" cy="140" rx="190" ry="110" fill="url(#dvGlow)"/>
         <!-- holographic code panel -->
         <g class="dv-panel">
           <rect x="8" y="20" width="176" height="118" rx="9" fill="url(#dvPanel)" stroke="#5aa8ff" stroke-opacity=".7"/>
@@ -111,37 +109,6 @@
         </g>
         <!-- data stream down to the chip -->
         <path class="dv-stream" d="M96 140 C96 170 80 190 80 250" fill="none" stroke="url(#dvStream)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 9"/>
-        <!-- desk + holo keyboard -->
-        <rect x="150" y="196" width="210" height="4" rx="2" fill="#5aa8ff" fill-opacity=".55"/>
-        <g fill="#5aa8ff" fill-opacity=".5"><rect x="170" y="190" width="14" height="3" rx="1.5"/><rect x="188" y="190" width="14" height="3" rx="1.5"/><rect x="206" y="190" width="14" height="3" rx="1.5"/><rect x="224" y="190" width="14" height="3" rx="1.5"/></g>
-        <!-- person -->
-        <g class="dv-person">
-          <path d="M244 200 C246 160 252 138 276 126 L300 128 C328 136 342 164 344 200 Z" fill="url(#dvShirt)"/>
-          <path d="M268 126 L282 150 L296 128 Z" fill="#e8edf5" fill-opacity=".85"/>
-          <rect x="272" y="104" width="18" height="24" rx="8" fill="#6e4530"/>
-          <g class="dv-head">
-            <ellipse cx="282" cy="86" rx="25" ry="28" fill="#8c5b3d"/>
-            <ellipse cx="302" cy="92" rx="5" ry="8" fill="#7a4d33"/>
-            <!-- beard -->
-            <path d="M258 90 C258 112 276 118 292 110 C300 104 304 98 304 94 C296 100 284 100 272 96 C266 94 262 92 258 90 Z" fill="#17131a"/>
-            <path d="M262 99 C268 102 274 102 280 100" stroke="#8c5b3d" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-            <!-- hair -->
-            <path class="dv-hair" d="M256 82 C250 62 262 50 280 50 C296 48 310 58 308 76 C306 70 300 66 294 66 C288 62 276 62 268 68 C262 72 258 78 256 82 Z" fill="#14111a"/>
-            <path d="M258 70 C250 60 256 48 270 46 C262 54 262 62 266 66 Z" fill="#14111a"/>
-            <path d="M286 52 C292 44 304 46 308 54 C300 50 292 52 286 52 Z" fill="#14111a"/>
-            <!-- eye -->
-            <ellipse class="dv-eye" cx="268" cy="82" rx="3.4" ry="2.6" fill="#fff"/>
-            <circle class="dv-pupil" cx="266.6" cy="82" r="1.7" fill="#1b0f0a"/>
-            <path d="M262 76 C265 74 270 74 273 76" stroke="#14111a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-            <path d="M262 96 C266 98 270 98 273 96" stroke="#f0d2c0" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-          </g>
-          <!-- arms: upper arm + forearm to the keys -->
-          <path d="M310 140 C318 160 312 180 292 190" fill="none" stroke="#7d90ab" stroke-width="17" stroke-linecap="round"/>
-          <g class="dv-hand dv-h1"><path d="M292 190 L214 190" stroke="#7d90ab" stroke-width="13" stroke-linecap="round"/><circle cx="208" cy="190" r="7" fill="#8c5b3d"/></g>
-          <g class="dv-hand dv-h2"><path d="M300 176 L228 186" stroke="#6a7d99" stroke-width="12" stroke-linecap="round"/><circle cx="222" cy="186" r="6.5" fill="#7a4d33"/></g>
-          <!-- watch -->
-          <rect x="258" y="184" width="6" height="12" rx="2" fill="#cfd6df" fill-opacity=".9"/>
-        </g>
       </svg>
     </div>
 
@@ -804,18 +771,18 @@
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
   </button>
 
-  <script src="js/main.js?v=20261212c"></script>
+  <script src="js/main.js?v=20261212d"></script>
   <!-- 3D chip scene: loaded only on capable desktop browsers, after the page is interactive and idle, so first paint never waits on it.
        Phones / low-memory / data-saver keep the light SVG background. Rebuild: esbuild js/chip3d.js --bundle --minify --format=esm --alias:three=./js/vendor/three.module.min.js --outfile=js/chip3d.bundle.js -->
   <script>
     (function () {
-      function go() { import("./js/chip3d.bundle.js?v=20261212c").catch(function () {}); }
+      function go() { import("./js/chip3d.bundle.js?v=20261212d").catch(function () {}); }
       function idle() { setTimeout(function () { ("requestIdleCallback" in window) ? requestIdleCallback(go, { timeout: 3000 }) : go(); }, 2000); }   // page is interactive for 2s+ before the 3D scene starts
       if (document.readyState === "complete") idle(); else addEventListener("load", idle);
     })();
   </script>
-  <script src="js/cinematic.js?v=20261212c"></script>
-  <script src="js/motion.js?v=20261212c"></script>
-  <script src="js/volt.js?v=20261212c" defer></script>
+  <script src="js/cinematic.js?v=20261212d"></script>
+  <script src="js/motion.js?v=20261212d"></script>
+  <script src="js/volt.js?v=20261212d" defer></script>
 </body>
 </html>
