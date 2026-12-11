@@ -14,7 +14,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "default" });
   } catch (e) { return; }
   if (!renderer.getContext()) return;
 
@@ -221,12 +221,17 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
   composer.addPass(new RenderPass(scene, camera));
   let bloom = null;
   if (!lite) { bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.85, 0.7, 0.18); composer.addPass(bloom); }
+  // Adaptive quality: 0 = bloom (half-res), 1 = no bloom, 2 = no bloom + lower res + 30fps
+  let tier = lite ? 2 : 0;
   composer.addPass(new OutputPass());
 
+  function draw() { if (tier === 0) composer.render(); else renderer.render(scene, camera); }
+
   function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, lite ? 1 : 1.5);
+    const dpr = tier === 0 ? Math.min(devicePixelRatio || 1, 1.25) : (tier === 1 || lite) ? 1 : 0.75;
     renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false);
     composer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight);
+    if (bloom) bloom.setSize(Math.round(innerWidth * dpr / 2), Math.round(innerHeight * dpr / 2));
     camera.aspect = innerWidth / innerHeight;
     camera.setViewOffset && camera.clearViewOffset();
     camera.updateProjectionMatrix();
@@ -256,13 +261,23 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
   }
 
   let last = performance.now(), t0 = last, running = true;
+  let ema = 16, slowFrames = 0, skip = false, warm = 0;
   function frame(now) {
     if (!running) return;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (tier === 2) { skip = !skip; if (skip) { requestAnimationFrame(frame); return; } }
+    const raw = now - last;
+    const dt = Math.min(0.05, raw / 1000); last = now;
+    // adaptive quality: ignore the first second (shader compile), then step down if frames are slow
+    warm++;
+    if (warm > 60 && tier < 2) {
+      ema += (raw - ema) * 0.1;
+      slowFrames = ema > (tier === 0 ? 24 : 36) ? slowFrames + 1 : 0;
+      if (slowFrames > 40) { tier++; slowFrames = 0; ema = 16; resize(); }
+    }
     sp += (spT - sp) * Math.min(1, dt * 4); mx += (tmx - mx) * Math.min(1, dt * 3); my += (tmy - my) * Math.min(1, dt * 3);
     updatePulses(dt);
     place((now - t0) / 1000, Math.min(1, (now - t0) / 2600));
-    composer.render();
+    draw();
     requestAnimationFrame(frame);
   }
   document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) { last = performance.now(); requestAnimationFrame(frame); } });
@@ -270,9 +285,9 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
 
   spT = sp = Math.min(1, scrollY / maxScroll());
   if (reduced) {
-    place(0, 1); composer.render();
-    addEventListener("scroll", () => { sp = spT; place(0, 1); composer.render(); }, { passive: true });
-    addEventListener("resize", () => composer.render());
+    place(0, 1); draw();
+    addEventListener("scroll", () => { sp = spT; place(0, 1); draw(); }, { passive: true });
+    addEventListener("resize", () => draw());
   } else {
     requestAnimationFrame(frame);
   }
