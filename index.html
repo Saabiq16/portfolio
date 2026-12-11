@@ -742,6 +742,15 @@
   </button>
 
   <script src="js/main.js"></script>
+  <!-- 3D chip scene: loaded only on capable desktop browsers, after the page is interactive and idle, so first paint never waits on it.
+       Phones / low-memory / data-saver keep the light SVG background. Rebuild: esbuild js/chip3d.js --bundle --minify --format=esm --alias:three=./js/vendor/three.module.min.js --outfile=js/chip3d.bundle.js -->
+  <script>
+    (function () {
+      function go() { import("./js/chip3d.bundle.js").catch(function () {}); }
+      function idle() { setTimeout(function () { ("requestIdleCallback" in window) ? requestIdleCallback(go, { timeout: 3000 }) : go(); }, 2000); }   // page is interactive for 2s+ before the 3D scene starts
+      if (document.readyState === "complete") idle(); else addEventListener("load", idle);
+    })();
+  </script>
   <script src="js/cinematic.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/volt.js" defer></script>
