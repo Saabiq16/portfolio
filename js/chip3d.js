@@ -114,16 +114,20 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
   rectEdges(0, 0, D * 2 - 0.4, D * 2 - 0.4, 0.32, 0x1e6bff, 0.9);
   rectEdges(0, 0, D * 2 - 0.9, D * 2 - 0.9, 0.32, 0x1e6bff, 0.35);
   const macros = [[-6.5, -6, 7, 5], [5.5, -7, 8, 4], [7, 4.5, 6, 6], [-7.5, 5.5, 5, 6], [0, 0, 6, 5], [-1, -8.5, 4, 2.5]];
+  const macroFx = [];
   macros.forEach((m, i) => {
     const slab = new THREE.Mesh(new THREE.BoxGeometry(m[2], 0.12, m[3]), new THREE.MeshBasicMaterial({ color: i === 4 ? 0x1a1038 : 0x0e1a3a }));
     slab.position.set(m[0], 0.36, m[1]); chip.add(slab);
-    rectEdges(m[0], m[1], m[2], m[3], 0.43, i === 4 ? PINK.getHex() : CYAN.getHex(), 0.8);
+    const base = i === 4 ? PINK : CYAN;
+    const line = rectEdges(m[0], m[1], m[2], m[3], 0.43, base.getHex(), 0.8);
+    macroFx.push({ slab, line, base, slabBase: slab.material.color.clone(), flash: 0 });
   });
 
   // ---- Metal layers: instanced Manhattan traces ----
   const traceGeo = new THREE.BoxGeometry(1, 0.05, 0.1);
   const perLayer = phone ? 170 : 380;
   const STEP = 0.35;
+  const layerMeshes = [];
   for (let L = 0; L < LAYERS; L++) {
     const horiz = L % 2 === 0;
     const mesh = new THREE.InstancedMesh(traceGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false }), perLayer);
@@ -140,7 +144,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
       const k = 0.07 + rnd() * 0.12 + (r < 0.04 ? 0.35 : 0);
       col.copy(base).multiplyScalar(k); mesh.setColorAt(i, col);
     }
-    chip.add(mesh);
+    chip.add(mesh); layerMeshes.push(mesh);
   }
 
   // ---- Routed nets: bright polylines with vias + travelling pulses ----
@@ -164,7 +168,8 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
   const nl = [];
   routes.forEach((r) => { for (let i = 1; i < r.pts.length; i++) { const a = r.pts[i - 1], b = r.pts[i]; nl.push(a.x, a.y, a.z, b.x, b.y, b.z); } });
   const ng = new THREE.BufferGeometry(); ng.setAttribute("position", new THREE.Float32BufferAttribute(nl, 3));
-  chip.add(new THREE.LineSegments(ng, new THREE.LineBasicMaterial({ color: 0x3a7bff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })));
+  const netMat = new THREE.LineBasicMaterial({ color: 0x3a7bff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+  chip.add(new THREE.LineSegments(ng, netMat));
   // vias
   const viaPts = [];
   routes.forEach((r) => { for (let i = 1; i < r.pts.length; i++) if (Math.abs(r.pts[i].y - r.pts[i - 1].y) > 0.01) viaPts.push([r.pts[i].x, (r.pts[i].y + r.pts[i - 1].y) / 2, r.pts[i].z, Math.abs(r.pts[i].y - r.pts[i - 1].y)]); });
@@ -223,6 +228,69 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
       m.material.opacity = Math.pow(1 - ph, 1.6) * 1.6;
     });
   }
+  // ---- Extra motion: assembly at load, scan beam, orbit rings, rising data, block activity ----
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  // scan beam: a soft vertical sheet that sweeps across the die
+  function fadeTex() { const c = document.createElement("canvas"); c.width = 4; c.height = 64; const g = c.getContext("2d"); const gr = g.createLinearGradient(0, 64, 0, 0); gr.addColorStop(0, "rgba(255,255,255,.9)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 4, 64); return new THREE.CanvasTexture(c); }
+  const beam = new THREE.Mesh(new THREE.PlaneGeometry(D * 2, 2.4), new THREE.MeshBasicMaterial({ map: fadeTex(), color: 0x5fd0ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  beam.rotation.y = Math.PI / 2; beam.position.y = 0.45 + 1.2; chip.add(beam);
+  const footG = new THREE.BufferGeometry(); footG.setAttribute("position", new THREE.Float32BufferAttribute([0, CY, -D, 0, CY, D], 3));
+  const foot = new THREE.LineSegments(footG, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  chip.add(foot);
+  // orbit rings: one solid, one dashed, counter-rotating and tilted
+  function circle(r, seg, dash) {
+    const a = [];
+    for (let k = 0; k < seg; k++) {
+      if (dash && k % 3 === 2) continue;
+      const t0 = (k / seg) * Math.PI * 2, t1 = ((k + 1) / seg) * Math.PI * 2;
+      a.push(Math.cos(t0) * r, 0, Math.sin(t0) * r, Math.cos(t1) * r, 0, Math.sin(t1) * r);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(a, 3)); return g;
+  }
+  const orbitA = new THREE.Group(), orbitB = new THREE.Group();
+  orbitA.add(new THREE.LineSegments(circle(D * 1.55, 160, false), new THREE.LineBasicMaterial({ color: 0x1e6bff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })));
+  orbitB.add(new THREE.LineSegments(circle(D * 1.75, 96, true), new THREE.LineBasicMaterial({ color: 0xff2d95, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })));
+  const sat = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  sat.position.x = D * 1.55; orbitA.add(sat);
+  const sat2 = sat.clone(); sat2.material = new THREE.MeshBasicMaterial({ color: 0xff2d95 }); sat2.position.x = -D * 1.75; orbitB.add(sat2);
+  orbitA.position.y = 0.2; orbitB.position.y = 1.6;
+  scene.add(orbitA); scene.add(orbitB);
+  // rising data motes above the die
+  const NM = phone ? 50 : 110, mpos = new Float32Array(NM * 3), mcol = new Float32Array(NM * 3), motes = [];
+  for (let k = 0; k < NM; k++) motes.push({ x: (rnd() * 2 - 1) * (D - 1), z: (rnd() * 2 - 1) * (D - 1), y: rnd() * 6, v: 0.5 + rnd() * 1.2, c: rnd() < 0.35 ? PINK : CYAN });
+  const mg = new THREE.BufferGeometry(); mg.setAttribute("position", new THREE.BufferAttribute(mpos, 3)); mg.setAttribute("color", new THREE.BufferAttribute(mcol, 3));
+  const moteMat = new THREE.PointsMaterial({ size: 0.32, map: points.material.map, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const moteObj = new THREE.Points(mg, moteMat); moteObj.frustumCulled = false; chip.add(moteObj);
+  let lastT = 0, nextFlash = 1;
+  function updateExtra(time, intro) {
+    const dt = Math.min(0.05, Math.max(0, time - lastT)); lastT = time;
+    // assembly: metal layers drop in one by one, then nets and pulses light up
+    layerMeshes.forEach((m, L) => { const k = ease(intro * 1.7 - L * 0.13); m.position.y = (1 - k) * (5 + L * 1.4); m.material.opacity = 0.9 * k; });
+    const lit = ease((intro - 0.55) / 0.45);
+    netMat.opacity = 0.55 * lit; points.material.opacity = lit; moteMat.opacity = lit;
+    chip.position.y = Math.sin(time * 0.6) * 0.22;
+    // scan beam: sweep, then rest
+    const cyc = (time % 7) / 7, sw = Math.min(1, cyc / 0.45);
+    const on = cyc < 0.45 ? Math.sin(sw * Math.PI) : 0;
+    beam.position.x = foot.position.x = -D + sw * D * 2;
+    beam.material.opacity = 0.32 * on * lit; foot.material.opacity = 0.9 * on * lit;
+    orbitA.rotation.set(0.22, time * 0.12, 0.06); orbitB.rotation.set(-0.16, -time * 0.08, 0.1);
+    for (let k = 0; k < NM; k++) {
+      const p = motes[k]; p.y += dt * p.v; if (p.y > 6) { p.y = 0.5; p.x = (rnd() * 2 - 1) * (D - 1); p.z = (rnd() * 2 - 1) * (D - 1); }
+      const a = Math.sin(Math.min(1, p.y / 6) * Math.PI) * 0.9;
+      mpos[k * 3] = p.x; mpos[k * 3 + 1] = p.y + 0.5; mpos[k * 3 + 2] = p.z;
+      mcol[k * 3] = p.c.r * a; mcol[k * 3 + 1] = p.c.g * a; mcol[k * 3 + 2] = p.c.b * a;
+    }
+    mg.attributes.position.needsUpdate = true; mg.attributes.color.needsUpdate = true;
+    // functional blocks light up as if computing
+    if (time > nextFlash) { macroFx[Math.floor(rnd() * macroFx.length)].flash = 1; nextFlash = time + 0.9 + rnd() * 1.4; }
+    macroFx.forEach((f) => {
+      f.flash = Math.max(0, f.flash - dt * 1.3);
+      f.line.material.color.copy(f.base).multiplyScalar(1 + f.flash * 2.2);
+      f.slab.material.color.copy(f.slabBase).lerp(f.base, f.flash * 0.35);
+    });
+  }
+
 
   // ---- Post: bloom ----
   const composer = new EffectComposer(renderer);
@@ -267,6 +335,7 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
     camera.lookAt(t3);
     chip.rotation.y = time * 0.025;
     updateRings(time);
+    updateExtra(time, intro);
     // dim the scene behind text once we leave the hero
     canvas.style.opacity = String(0.95 - Math.min(0.4, sp * 3) + (sp > 0.9 ? 0.1 : 0));
   }

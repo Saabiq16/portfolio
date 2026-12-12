@@ -336,3 +336,15 @@ html.mo-lite .edu-card.reveal { transform: translateY(40px); }
 @media (prefers-reduced-motion: reduce) {
   .reveal, .section-title, .about-text p { transition: opacity .4s ease !important; transform: none !important; }
 }
+
+/* ---------------- Scroll-linked 3D swing-in (runs on the compositor; phones included) ---------------- */
+@supports (animation-timeline: view()) {
+  html.mo .projects-grid, html.mo .timeline, html.mo .leadership-list { perspective: 1100px; }
+  html.mo .project-card, html.mo .timeline-entry, html.mo .leadership-item {
+    transform-origin: 50% 100%;
+    animation: mo3dIn linear both; animation-timeline: view(); animation-range: entry 0% entry 85%;
+  }
+  html.mo .timeline-entry { transform-origin: 0 50%; animation-name: mo3dSide; }
+  @keyframes mo3dIn { from { rotate: x 32deg; scale: .92; } to { rotate: x 0deg; scale: 1; } }
+  @keyframes mo3dSide { from { rotate: y 24deg; } to { rotate: y 0deg; } }
+}
