@@ -121,3 +121,27 @@
 #volt-bubble button.ghost { background: transparent; border-color: rgba(255,255,255,.18); color: var(--text-muted, #9aa); }
 @media (prefers-reduced-motion: reduce) { #volt *, #volt { animation: none !important; } #volt-bubble { transition: none; } }
 @media print { #volt, #volt-rail { display: none; } }
+
+/* ---- pose 4: standing on the footer heartbeat line, walking, hopping and flipping ---- */
+#volt.pose-stage .v-flip { transform: none; transition: transform .2s ease; }
+#volt.pose-stage.face-l .v-flip { transform: scaleX(-1); }
+#volt.pose-stage .v-swing { transform-origin: 50% 55%; }
+#volt.pose-stage .v-shadow { opacity: .8; }
+#volt.pose-stage.walking:not(.air) .v-foot-a { animation: voltStepA .32s ease-in-out infinite alternate; }
+#volt.pose-stage.walking:not(.air) .v-foot-b { animation: voltStepA .32s ease-in-out infinite alternate-reverse; }
+#volt.pose-stage.walking:not(.air) .v-arm-l { animation: voltSwingArm .32s ease-in-out infinite alternate; }
+#volt.pose-stage.walking:not(.air) .v-arm-r { animation: voltSwingArm .32s ease-in-out infinite alternate-reverse; }
+#volt.pose-stage.walking:not(.air) .v-body { animation: voltBob .32s ease-in-out infinite alternate; }
+#volt.pose-stage.air .v-foot-a { transform: rotate(-30deg) scaleY(.8); }
+#volt.pose-stage.air .v-foot-b { transform: rotate(30deg) scaleY(.8); }
+#volt.pose-stage.air .v-arm-l { transform: rotate(150deg); }
+#volt.pose-stage.air .v-arm-r { transform: rotate(-150deg); }
+#volt.pose-stage.air .v-mouth-open { display: inline; }
+#volt.pose-stage.air .v-mouth { display: none; }
+#volt.pose-stage.air .v-shadow { opacity: .25; }
+#volt.pose-stage.land .v-body { animation: voltLand .36s ease-out; }
+#volt.pose-stage #volt-bubble { top: auto; bottom: calc(var(--vs) * 1.3); }
+@keyframes voltStepA { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes voltSwingArm { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+@keyframes voltBob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+@keyframes voltLand { 0% { transform: scale(1.18, .8); } 60% { transform: scale(.95, 1.06); } 100% { transform: none; } }

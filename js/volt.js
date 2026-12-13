@@ -145,12 +145,22 @@
     minY = 74; maxY = Math.max(minY + 10, innerHeight - 70 - SIZE * 1.2);   // sits above the scroll-to-top button
   }
   function maxScroll() { return Math.max(1, document.documentElement.scrollHeight - innerHeight); }
-  function poseFor() { var m = maxScroll(); return scrollY < 40 ? "top" : scrollY > m - 40 ? "end" : "slide"; }
+  // footer stage: the heartbeat line above "Designed and built by Saabiq"
+  var stageEl = null, sr = null;
+  function stageRect() {
+    if (reduced) return null;
+    if (!stageEl) stageEl = document.getElementById("mo-end");
+    if (!stageEl) return null;
+    var r = stageEl.getBoundingClientRect();
+    return (r.width > 120 && r.top > SIZE * 1.4 && r.top < innerHeight - 30) ? r : null;
+  }
+  function poseFor() { var m = maxScroll(); sr = stageRect(); return sr ? "stage" : scrollY < 40 ? "top" : scrollY > m - 40 ? "end" : "slide"; }
   function setPose(p) {
     if (p === pose) return;
     root.classList.remove("pose-" + pose); pose = p; root.classList.add("pose-" + p);
     rail.classList.toggle("on", p === "top");
-    if (!reduced) { pulse(p === "end" ? "hop" : "buzz", p === "end" ? 700 : 500); }
+    if (p === "stage") { landed = false; sp = 0.5; sdir = 1; jumpT = -1; }
+    if (!reduced && p !== "stage") { pulse(p === "end" ? "hop" : "buzz", p === "end" ? 700 : 500); }
   }
   function targetY() { return pose === "top" ? minY : minY + Math.min(1, scrollY / maxScroll()) * (maxY - minY); }
   function apply() {
@@ -160,26 +170,61 @@
       rail.style.left = (x + SIZE * 0.5 - 1) + "px"; rail.style.height = (y + SIZE * 1.2 * 0.1).toFixed(1) + "px";
     }
   }
+  // ---------- stage: walk the footer line, hop over the heartbeat peaks, flip now and then ----------
+  var landed = false, sp = 0.5, sdir = 1, jumpT = -1, jumpDur = 0.8, jumpH = 44, jumpFlip = 0, lastS = 0, nextTrick = 0;
+  var PEAKS = [[0.215, 0.33], [0.53, 0.665]];        // where the polyline spikes (fractions of its width)
+  function inPeak(q) { for (var i = 0; i < PEAKS.length; i++) if (q > PEAKS[i][0] - 0.02 && q < PEAKS[i][1] + 0.02) return true; return false; }
+  function jump(flip, big) { jumpT = 0; jumpDur = big ? 0.95 : 0.8; jumpH = big ? 58 : 44; jumpFlip = flip ? (sdir > 0 ? 360 : -360) : 0; root.classList.add("air"); }
+  function stageStep(now) {
+    var dt = Math.min(0.05, lastS ? (now - lastS) / 1000 : 0.016); lastS = now;
+    var w = sr.width, left = sr.left, lineY = sr.top + sr.height / 2;
+    var feet = SIZE * 1.2 * 0.975;                   // feet sit on the line
+    var px = left + sp * w - SIZE / 2, pyy = lineY - feet;
+    if (!landed) {                                    // glide over from the wall, then land with a flip
+      tx = px; ty = pyy;
+      if (Math.abs(tx - x) < 6 && Math.abs(ty - y) < 6) { landed = true; jump(true, true); nextTrick = now + 2500; }
+      return false;
+    }
+    var speed = (jumpT >= 0 ? 1.7 : 1) * 62 / w;      // fraction per second
+    var nsp = sp + sdir * speed * dt;
+    if (nsp > 0.97 || nsp < 0.03) { sdir = -sdir; nsp = Math.max(0.03, Math.min(0.97, nsp)); }
+    if (jumpT < 0 && inPeak(nsp) && !inPeak(sp)) jump(Math.random() < 0.35, true);           // clear the spike
+    else if (jumpT < 0 && now > nextTrick && !inPeak(nsp)) { jump(Math.random() < 0.6, false); nextTrick = now + 2600 + Math.random() * 3200; }
+    sp = nsp;
+    var off = 0, rot = 0;
+    if (jumpT >= 0) {
+      jumpT += dt / jumpDur;
+      if (jumpT >= 1) { jumpT = -1; root.classList.remove("air"); pulse("land", 360); }
+      else { off = Math.sin(jumpT * Math.PI) * jumpH; var e = jumpT < 0.5 ? 2 * jumpT * jumpT : 1 - Math.pow(-2 * jumpT + 2, 2) / 2; rot = jumpFlip * e; }
+    }
+    root.classList.toggle("face-l", sdir < 0);
+    x = tx = left + sp * w - SIZE / 2; y = ty = pyy - off; ang = rot; av = 0;
+    return true;
+  }
   var calm = false, skipT = false;
   function tick(now) {
+    if (pose === "stage" && sr) {
+      if (stageStep(now || performance.now())) { root.classList.add("walking"); apply(); requestAnimationFrame(tick); return; }
+    } else { root.classList.remove("walking", "air", "face-l"); lastS = 0; }
     if (calm && (skipT = !skipT)) { requestAnimationFrame(tick); return; }   // idle sway at half rate
     x += (tx - x) * 0.12; y += (ty - y) * 0.11;
     var vy = y - py0; py0 = y;
-    var lim = pose === "top" ? 28 : pose === "slide" ? 7 : 0;
+    var lim = pose === "top" ? 28 : pose === "slide" ? 7 : pose === "stage" ? 360 : 0;
     if (pose === "top") av += -0.05 * (ang - 4 * Math.sin((now || 0) / 650)) - 0.04 * av - vy * 0.12;   // gentle sway on the thread
     else av += -0.2 * ang - 0.3 * av;                                                                  // clinging: stays put on the wall
     ang += av; if (ang > lim) { ang = lim; av *= -0.4; } if (ang < -lim) { ang = -lim; av *= -0.4; }
     root.classList.toggle("moving", Math.abs(vy) > 0.5 && pose === "slide");
     var active = Math.abs(vy) > 0.5 || Math.abs(ang) > 0.25 || Math.abs(av) > 0.03 || Math.abs(tx - x) > 0.5;
     calm = !active;
-    if (active || (pose === "top" && !document.hidden)) settledSince = 0;
+    if (active || ((pose === "top" || pose === "stage") && !document.hidden)) settledSince = 0;
     else if (!settledSince) settledSince = Date.now();
     apply();
     if (settledSince && Date.now() - settledSince > 200) { looping = false; return; }
     requestAnimationFrame(tick);
   }
   function go() {
-    setPose(poseFor()); ty = targetY(); tx = pose === "top" ? hangX() : wallX();
+    setPose(poseFor());
+    if (pose !== "stage") { ty = targetY(); tx = pose === "top" ? hangX() : wallX(); }
     if (!looping) { looping = true; requestAnimationFrame(tick); }
   }
 
