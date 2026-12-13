@@ -288,6 +288,56 @@
     onceVisible(ds, function (d) { d.classList.add("mo-on"); }, "0px 0px -5% 0px");
   }
 
+  /* ============ Skills: a small content-themed animation per card ============ */
+  function initSkillFx() {
+    var C = function (i) { return ' style="--i:' + i + '"'; };
+    var FX = {
+      "bento-hdl": function () {
+        var L = ["<b>module</b> dff(<b>input</b> clk, d, <b>output reg</b> q);", "  <b>always</b> @(<b>posedge</b> clk) q &lt;= d;", "<b>endmodule</b>"];
+        return '<div class="sk-code">' + L.map(function (l, i) { return '<span class="sk-ln" style="--i:' + i + ';--n:' + l.replace(/<[^>]+>|&lt;/g, "x").length + '">' + l + '</span>'; }).join("") + '</div>';
+      },
+      "bento-eda": function () {
+        var cells = "", k = 0;
+        for (var r = 0; r < 4; r++) for (var c = 0; c < 6; c++) { if ((r * 7 + c * 3) % 5 === 0) continue; cells += '<rect class="sk-cell" x="' + (14 + c * 29 + (r % 2) * 6) + '" y="' + (12 + r * 18) + '" width="' + (16 + ((r + c) % 3) * 5) + '" height="9" rx="1.5"' + C(k++) + '/>'; }
+        var routes = ['M22 21 V39 H80 V57', 'M60 30 H130 V66 H170', 'M100 12 V48 H150', 'M40 66 V84 H118', 'M150 21 H182 V75'];
+        var st = ["SYNTH", "PLACE", "ROUTE", "GDSII"];
+        return '<svg class="sk-svg sk-eda" viewBox="0 0 200 118" aria-hidden="true"><rect class="sk-die" x="4" y="4" width="192" height="88" rx="4"/>' + cells +
+          routes.map(function (d, i) { return '<path class="sk-route" pathLength="1" d="' + d + '"' + C(i) + '/>'; }).join("") +
+          st.map(function (s, i) { return '<text class="sk-stage" x="' + (4 + i * 50) + '" y="112"' + C(i) + '>' + s + '</text>'; }).join("") + '</svg>';
+      },
+      "bento-arch": function () {
+        var S = ["IF", "ID", "EX", "MEM", "WB"], out = "";
+        for (var r = 0; r < 4; r++) {
+          out += '<text class="sk-ilab" x="0" y="' + (23.5 + r * 13) + '">i' + r + '</text>';
+          for (var s = 0; s < 5; s++) out += '<rect class="sk-pc sk-c' + r + '" x="' + (18 + (r + s) * 32) + '" y="' + (15 + r * 13) + '" width="30" height="10" rx="2"' + ' style="--t:' + (r + s) + '"/><text class="sk-plab" x="' + (33 + (r + s) * 32) + '" y="' + (23.5 + r * 13) + '">' + S[s] + '</text>';
+        }
+        return '<svg class="sk-svg sk-arch" viewBox="0 0 280 66" aria-hidden="true">' + out + '</svg>';
+      },
+      "bento-verif": function () {
+        var clk = "M0 30"; for (var x = 0; x < 840; x += 20) clk += " V14 H" + (x + 10) + " V30 H" + (x + 20);
+        var vals = ["0x1A", "0x3F", "0x07", "0xC4", "0x5E", "0x90", "0x2B", "0xE1"], bus = "";
+        vals.concat(vals, vals).forEach(function (v, i) { var x = i * 50; bus += '<path class="sk-bus" d="M' + x + ' 52 L' + (x + 4) + ' 44 H' + (x + 46) + ' L' + (x + 50) + ' 52 L' + (x + 46) + ' 60 H' + (x + 4) + ' Z"/><text class="sk-hex" x="' + (x + 14) + '" y="55">' + v + '</text>'; });
+        return '<div class="sk-wave"><svg class="sk-svg" viewBox="0 0 420 64" aria-hidden="true">' +
+          '<g class="sk-scroll"><path class="sk-clk" d="' + clk + '"/>' + bus + '</g><rect x="0" y="0" width="32" height="64" fill="#070a16"/><text class="sk-sig" x="0" y="25">clk</text><text class="sk-sig" x="0" y="55">data</text></svg><span class="sk-pass">&#10003; 24/24 tests passed</span></div>';
+      },
+      "bento-prog": function () {
+        var L = ["<b>int</b> main() {", "  printf(<i>\"RTL to silicon\"</i>);", "}"];
+        return '<div class="sk-code sk-small">' + L.map(function (l, i) { return '<span class="sk-ln" style="--i:' + i + ';--n:' + l.replace(/<[^>]+>/g, "").length + '">' + l + '</span>'; }).join("") + '</div>';
+      },
+      "bento-tools": function () {
+        var L = ['<i>$</i> git commit -m "tapeout"', '<i>$</i> make sim', '<em>&#10003; build ok</em>'];
+        return '<div class="sk-code sk-term">' + L.map(function (l, i) { return '<span class="sk-ln" style="--i:' + i + ';--n:' + l.replace(/<[^>]+>|&#\d+;/g, "x").length + '">' + l + '</span>'; }).join("") + '<span class="sk-cur"></span></div>';
+      }
+    };
+    $$(".bento-card").forEach(function (card) {
+      for (var k in FX) if (card.classList.contains(k)) {
+        var d = document.createElement("div"); d.className = "sk-fx"; d.setAttribute("aria-hidden", "true"); d.innerHTML = FX[k]();
+        var note = $(".bento-note", card); card.insertBefore(d, note || null); card.classList.add("has-fx");
+      }
+    });
+    pauseOffscreen($$(".bento-card.has-fx"));
+  }
+
   /* ============ Pointer: ONE coalesced listener drives cursor, hero grid, tilt, heading wave, parallax ============ */
   var HOT = "a, button, .btn, .chip, .pipe-stage, [role='button'], .contact-item, .leadership-item, .edu-card";
   var TILT = ".project-card, .featured-card, .edu-card, .contact-item, .bento-card, .leadership-item";
@@ -403,7 +453,7 @@
 
   function boot() {
     decorate();
-    initHero(); initHeadings(); initAbout(); initSkills(); initFeatured(); initTimeline(); initRail(); initClosing(); initDividers(); initPointer(); initDecode();
+    initHero(); initHeadings(); initAbout(); initSkills(); initSkillFx(); initFeatured(); initTimeline(); initRail(); initClosing(); initDividers(); initPointer(); initDecode();
     photo = $(".photo-frame");
     pauseOffscreen($$(".achievement-pill, .hero-layout-frame"));
     if (window.__scroll) window.__scroll.add(onScroll); else addEventListener("scroll", onScroll, { passive: true });
