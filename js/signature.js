@@ -36,7 +36,10 @@
     }
     function text(s) {
       return function (c) {
-        var fs = Math.min(H * 0.42, W / (s.length * 0.72));
+        // measure, then scale so the word always fits inside the band with side margins
+        c.font = "900 100px Unbounded, sans-serif";
+        var w100 = c.measureText(s).width || 1;
+        var fs = Math.min(H * 0.42, 100 * (W * 0.84) / w100);
         c.font = "900 " + fs + "px Unbounded, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
         c.fillText(s, W / 2, H / 2);
       };
@@ -77,8 +80,7 @@
     }
     function next() { si = (si + 1) % shapes.length; setTargets(); last = performance.now(); if (reduced) drawFrame(); }
     function drawFrame() {
-      ctx.fillStyle = reduced ? "#05060a" : "rgba(5,6,10,0.35)";
-      ctx.fillRect(0, 0, W, H);
+      if (reduced) ctx.clearRect(0, 0, W, H); else { ctx.fillStyle = "rgba(10,10,10,0.35)"; ctx.fillRect(0, 0, W, H); }
       for (var i = 0; i < pts.length; i++) { var p = pts[i]; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 2, 2); }
     }
     function local(e) { var r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }
@@ -95,7 +97,7 @@
       if (!W) return;
       if (t - last > 3800) next();
       var R = 70, R2 = R * R;
-      ctx.fillStyle = "rgba(5,6,10,0.35)"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(10,10,10,0.35)"; ctx.fillRect(0, 0, W, H);
       for (var i = 0; i < pts.length; i++) {
         var p = pts[i];
         var ax = (p.tx - p.x) * 0.05, ay = (p.ty - p.y) * 0.05;

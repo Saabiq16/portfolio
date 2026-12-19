@@ -4,16 +4,15 @@
 #signature {
   position: relative;
   padding: 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: radial-gradient(circle at 50% 50%, #0f1630, #05060a 75%);
+  /* soft top and bottom edges, so the band blends into the page instead of sitting as a hard dark block */
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
 }
 #sig-canvas {
   display: block;
   width: 100%;
   height: clamp(260px, 52vh, 480px);
   touch-action: pan-y;
-  cursor: crosshair;
 }
 .sig-cap {
   position: absolute;
