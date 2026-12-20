@@ -1,0 +1,59 @@
+/* ============================================================
+   POLISH LAYER — loaded last. Removes template tells (numbered
+   all-caps eyebrows, glow-gradient headlines, tracked-out caps),
+   tightens type, and raises the accessibility floor.
+   Keeps: VLSI theme, Volt, 3D chip, animation hooks.
+   ============================================================ */
+
+/* Hero headline: solid colour, no neon glow or per-letter gradient */
+.hero-display-headline { font-weight: 800; letter-spacing: -0.015em; line-height: 1; }
+.hero-headline-line-1,
+.hero-headline-line-2,
+html.mo .hero-headline-line-1 .mo-ch,
+html.mo .hero-headline-line-2 .mo-ch {
+  background: none !important;
+  filter: none !important;
+  -webkit-text-fill-color: currentColor;
+}
+.hero-headline-line-1, html.mo .hero-headline-line-1 .mo-ch { color: var(--text); }
+.hero-headline-line-2, html.mo .hero-headline-line-2 .mo-ch { color: var(--hot); }
+
+/* Hero eyebrow: plain sentence, no caps tracking */
+.hero-eyebrow { text-transform: none; letter-spacing: 0.02em; font-size: 0.95rem; color: var(--blue-soft); }
+.scroll-indicator span { text-transform: none; letter-spacing: 0.04em; font-size: 0.8rem; }
+
+/* Nav: readable, sentence case */
+.nav-links a { text-transform: none; letter-spacing: 0.01em; font-size: 0.92rem; }
+
+/* Section headings: the "01 / ABOUT" label repeats the title and the
+   sections are not a sequence, so the label bar goes. */
+.section-label-bar { display: none; }
+.section-title {
+  text-transform: none;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--text);
+}
+
+/* Remaining tracked-caps micro labels */
+.contact-label, .scroll-arrow, #volt-bubble .v-name { text-transform: none; letter-spacing: 0.02em; }
+.contact-label { font-size: 0.8rem; }
+.cine-intro-text { text-transform: none; letter-spacing: 0.08em; }
+
+/* Reading comfort */
+p { max-width: 68ch; }
+body { line-height: 1.65; }
+
+/* Keyboard focus, everywhere */
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--blue-soft);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Touch targets */
+@media (max-width: 768px) {
+  .nav-links a, .btn { min-height: 44px; display: inline-flex; align-items: center; }
+}
