@@ -44,3 +44,52 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-v
 @media (max-width: 768px) {
   .nav-links a, .btn { min-height: 44px; display: inline-flex; align-items: center; }
 }
+
+/* ---------- Second pass ---------- */
+
+/* Body copy sits over the moving 3D chip, so secondary text is lighter */
+:root { --muted: #A9B1C4; }
+
+/* Experience had no surface of its own; match the other cards */
+.timeline-entry {
+  background: rgba(18, 22, 34, 0.85);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* The hero owns gradient text; everything below it is solid */
+html.mo .section-title .mo-ch { background: none; -webkit-text-fill-color: currentColor; }
+.proof b { background: none; color: var(--blue-soft); }
+.close-cta h3 em { background: none; color: inherit; }
+.close-row .primary { background: var(--blue); box-shadow: none; }
+
+/* Repeated or decorative marks */
+.featured-card::before { content: none; }
+html.mo .about-text p::before { content: none; }
+.nav-links a.active { text-shadow: none; }
+.nav-links a::after, .featured-status::before { box-shadow: none; }
+
+/* Small labels: 13px floor, untracked */
+.bento-note, .featured-meta, .featured-status, .timeline-period, .edu-period,
+.leadership-period, .project-meta, .project-view-link, .achievement-pill,
+.highlight-chip, .project-card .tag, .chip, .pipeline-tooltip, .footer-text, .footer-text span {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Featured: status hugs its text; opaque strip matches the card behind it */
+html.up .featured-card > .featured-status { align-self: flex-start; }
+.featured-status::before { flex-shrink: 0; }
+.featured-card::after { content: none; }
+html.up .featured-card { background-image: linear-gradient(rgb(18, 22, 34), rgb(18, 22, 34)), linear-gradient(135deg, rgba(30, 107, 255, 0.45), rgba(255, 45, 149, 0.35)); }
+
+/* Contact: three links, one row */
+@media (min-width: 900px) {
+  .contact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
+}
+
+/* Phones: less empty space above the headline, so the buttons reach the first screen */
+@media (max-width: 768px) {
+  .hero-visual-slot { height: 140px; min-height: 0; overflow: hidden; }
+}
