@@ -1,22 +1,9 @@
 /* ============================================================
    POLISH LAYER — loaded last. Removes template tells (numbered
-   all-caps eyebrows, glow-gradient headlines, tracked-out caps),
+   all-caps eyebrows, tracked-out caps),
    tightens type, and raises the accessibility floor.
    Keeps: VLSI theme, Volt, 3D chip, animation hooks.
    ============================================================ */
-
-/* Hero headline: solid colour, no neon glow or per-letter gradient */
-.hero-display-headline { font-weight: 800; letter-spacing: -0.015em; line-height: 1; }
-.hero-headline-line-1,
-.hero-headline-line-2,
-html.mo .hero-headline-line-1 .mo-ch,
-html.mo .hero-headline-line-2 .mo-ch {
-  background: none !important;
-  filter: none !important;
-  -webkit-text-fill-color: currentColor;
-}
-.hero-headline-line-1, html.mo .hero-headline-line-1 .mo-ch { color: var(--text); }
-.hero-headline-line-2, html.mo .hero-headline-line-2 .mo-ch { color: var(--hot); }
 
 /* Hero eyebrow: plain sentence, no caps tracking */
 .hero-eyebrow { text-transform: none; letter-spacing: 0.02em; font-size: 0.95rem; color: var(--blue-soft); }
