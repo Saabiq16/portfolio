@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="css/cinematic.css?v=20261212i" />
   <link rel="stylesheet" href="css/volt.css?v=20261212i" />
   <link rel="stylesheet" href="css/motion.css?v=20261212i" />
-  <link rel="stylesheet" href="css/enhance.css?v=20261219a" />
+  <link rel="stylesheet" href="css/enhance.css?v=20261222a" />
 </head>
 
 <body>
@@ -431,15 +431,24 @@
           </a>
         </h3>
 
-        <ul class="featured-points">
-          <li>Designed a 32-bit RISC-V processor in SystemVerilog with a 5-stage pipeline (IF, ID, EX, MEM, WB), data forwarding, hazard detection and branch flushing.</li>
-          <li>Integrated a 4-stage Booth–Wallace multiplier supporting MUL, MULH, MULHSU and MULHU, with hazard handling.</li>
-          <li>Built bottom-up SystemVerilog testbenches and verified the core with official RISC-V architectural tests and directed assembly programs.</li>
-          <li>In progress: a 4×4 INT8 output-stationary systolic array accelerator with MMIO integration, heading towards ASIC implementation (RTL, synthesis and physical design).</li>
-        </ul>
-
         <div class="featured-status" role="status" aria-label="Project status">
           Ongoing: core working, systolic array accelerator in progress
+        </div>
+
+        <!-- Interactive 3D pipeline (js/viewer3d.js, loaded when scrolled near) -->
+        <div class="rv3d-block" id="rv3d-block" hidden>
+          <div class="rv3d-bar mono">
+            <span class="rv3d-title">3D pipeline · drag to rotate</span>
+            <span class="rv3d-btns" role="group" aria-label="Pipeline stages">
+              <button type="button" data-stage="0">IF</button><button type="button" data-stage="1">ID</button><button type="button" data-stage="2">EX</button><button type="button" data-stage="3">MEM</button><button type="button" data-stage="4">WB</button>
+            </span>
+            <span class="rv3d-btns">
+              <button type="button" id="rv3d-run" class="rv3d-primary">Run an instruction</button>
+              <button type="button" id="rv3d-reset">Reset view</button>
+            </span>
+          </div>
+          <div id="rv3d" class="rv3d" role="img" aria-label="Interactive 3D exploded view of the five-stage pipeline. Use the stage buttons for the same information."></div>
+          <p id="rv3d-cap" class="rv3d-cap mono" aria-live="polite">IF: the program counter addresses instruction memory and the next instruction is fetched.</p>
         </div>
 
         <!-- Interactive pipeline diagram -->
@@ -449,6 +458,13 @@
         <p id="pipeline-tooltip" class="pipeline-tooltip" aria-live="polite" aria-atomic="true">
           Hover a stage to see its function in this core.
         </p>
+
+        <ul class="featured-points">
+          <li>Designed a 32-bit RISC-V processor in SystemVerilog with a 5-stage pipeline (IF, ID, EX, MEM, WB), data forwarding, hazard detection and branch flushing.</li>
+          <li>Integrated a 4-stage Booth–Wallace multiplier supporting MUL, MULH, MULHSU and MULHU, with hazard handling.</li>
+          <li>Built bottom-up SystemVerilog testbenches and verified the core with official RISC-V architectural tests and directed assembly programs.</li>
+          <li>In progress: a 4×4 INT8 output-stationary systolic array accelerator with MMIO integration, heading towards ASIC implementation (RTL, synthesis and physical design).</li>
+        </ul>
 
         <a class="modal-link" style="margin-top:1.5rem" href="https://github.com/Saabiq16/RISC_V_CORE" target="_blank" rel="noopener noreferrer">
           View on GitHub
@@ -757,6 +773,7 @@
   <script src="js/cinematic.js?v=20261212i"></script>
   <script src="js/motion.js?v=20261212i"></script>
   <script src="js/volt.js?v=20261212i" defer></script>
-  <script src="js/enhance.js?v=20261219a" defer></script>
+  <script src="js/enhance.js?v=20261222a" defer></script>
+  <script src="js/features.js?v=20261222a" defer></script>
 </body>
 </html>

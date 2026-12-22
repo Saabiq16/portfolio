@@ -1,4 +1,4 @@
-/* Upgrades to existing sections: About proof strip, Featured scroll story,
+/* Upgrades to existing sections: About proof strip, Featured 3D viewer,
    Contact closing. Content comes from the site itself.
    Visual changes are gated by html.up (see css/enhance.css). */
 (function () {
@@ -43,65 +43,40 @@
     io.observe(box);
   }
 
-  /* ---------- 2. Featured: scroll story ---------- */
-  function initStory() {
-    var card = $("#featured .featured-card"), wrap = $("#featured .pipeline-wrap"), tip = $("#pipeline-tooltip"), list = $("#featured .featured-points");
-    if (!card || !wrap || !list) return;
-    var stick = document.createElement("div");
-    stick.className = "story-stick";
-    wrap.parentNode.insertBefore(stick, wrap);
-    stick.appendChild(wrap);
-    if (tip) stick.appendChild(tip);
-    var STEPS = [
-      { lit: [0, 1, 2, 3, 4], cap: "Five stages. Forwarding and hazard detection sit between ID and EX; branches flush IF and ID." },
-      { lit: [2], cap: "The 4-stage Booth–Wallace multiplier runs inside EX, with its own hazard handling." },
-      { lit: [0, 1, 2, 3, 4], cap: "Every stage checked: bottom-up testbenches, official RISC-V architectural tests and directed assembly." },
-      { lit: [3], cap: "Next: a 4×4 INT8 systolic array, reached through memory-mapped I/O in MEM." }
-    ];
-    var lis = $$("li", list);
-    lis.forEach(function (li, i) {
-      var n = document.createElement("span");
-      n.className = "step-n up-only"; n.textContent = "Step " + (i + 1) + " of " + lis.length;
-      var inner = document.createElement("span");
-      while (li.firstChild) inner.appendChild(li.firstChild);
-      inner.insertBefore(n, inner.firstChild);
-      li.appendChild(inner);
-    });
-    var origTip = tip ? tip.textContent : "";
-    var cur = -1;
-    function setStep(i) {
-      if (i === cur) return; cur = i;
-      var stages = $$(".pipe-stage", wrap);
-      if (i < 0 || !root.classList.contains("up")) {
-        wrap.classList.remove("story-on");
-        stages.forEach(function (s) { s.classList.remove("lit"); });
-        lis.forEach(function (li) { li.classList.remove("on"); });
-        if (tip) tip.textContent = origTip;
-        return;
-      }
-      var s = STEPS[Math.min(i, STEPS.length - 1)];
-      wrap.classList.add("story-on");
-      stages.forEach(function (g, k) { g.classList.toggle("lit", s.lit.indexOf(k) >= 0); });
-      lis.forEach(function (li, k) { li.classList.toggle("on", k === i); });
-      if (tip) tip.textContent = s.cap;
-    }
-    // the step whose middle is closest to 55% of the viewport height is the active one
-    function update() {
-      if (!root.classList.contains("up")) { setStep(-1); return; }
-      var mid = window.innerHeight * 0.55, best = -1, bd = 1e9;
-      var cr = card.getBoundingClientRect();
-      if (cr.bottom < 0 || cr.top > window.innerHeight) { setStep(-1); return; }
-      lis.forEach(function (li, k) {
-        var r = li.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - mid);
-        if (d < bd) { bd = d; best = k; }
+  /* ---------- 2. Featured: lazy 3D pipeline viewer ---------- */
+  var viewerPromise = null;
+  function loadViewer() {
+    if (!viewerPromise) viewerPromise = import("./viewer3d.bundle.js?v=20261222d").catch(function () {});
+    return viewerPromise;
+  }
+  function initViewer() {
+    var block = $("#rv3d-block"), host = $("#rv3d"), cap = $("#rv3d-cap");
+    var waf = $("#wafer3d");
+    var targets = [$("#featured .pipeline-wrap"), waf].filter(Boolean);
+    if (!targets.length) return;
+    var cn = navigator.connection || {};
+    var light = cn.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2);
+    if (light) return;                       // data-saver / low-memory keep the 2D diagram only
+    var io = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect();
+      if (block) block.hidden = false;
+      loadViewer().then(function () {
+        var v = window.__viewer3d || {};
+        if (waf && v.wafer) waf.classList.add("ready");
+        if (!block) return;
+        var api = v.pipeline;
+        if (!api) { block.hidden = true; return; }
+        var btns = $$("[data-stage]", block);
+        function mark(i) { btns.forEach(function (b, k) { b.setAttribute("aria-pressed", k === i ? "true" : "false"); }); }
+        host.addEventListener("stage", function (e) { cap.textContent = e.detail.cap; mark(e.detail.i); });
+        btns.forEach(function (b) { b.addEventListener("click", function () { api.select(+b.dataset.stage, true); }); });
+        mark(0);
+        $("#rv3d-run").addEventListener("click", function () { api.run(); });
+        $("#rv3d-reset").addEventListener("click", function () { api.reset(); });
       });
-      setStep(best);
-    }
-    var tick = false;
-    window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; update(); }); } }, { passive: true });
-    window.addEventListener("resize", update);
-    root.addEventListener("up-change", function () { cur = -2; update(); });
-    update();
+    }, { rootMargin: "400px" });
+    targets.forEach(function (t) { io.observe(t); });
   }
 
   /* ---------- 3. Contact: a closing that asks for the next step ---------- */
@@ -114,13 +89,14 @@
     var box = document.createElement("div");
     box.className = "close-cta up-only";
     box.innerHTML =
-      '<h3>Looking for someone to take your design from <em>RTL to silicon?</em></h3>' +
+      '<div class="close-copy"><h3>Looking for someone to take your design from <em>RTL to silicon?</em></h3>' +
       '<p>Open to internship and collaboration opportunities in VLSI design, RTL, and ASIC implementation.</p>' +
       '<div class="close-row">' +
       '<button type="button" class="primary" id="copy-email">Copy email</button>' +
       '<a class="ghost" href="assets/Saabiq_UA_Resume_VLSI.pdf" download>Download resume</a>' +
       '<a class="ghost" href="https://www.linkedin.com/in/saabiq-ua" target="_blank" rel="noopener noreferrer">LinkedIn</a>' +
-      "</div>";
+      '</div></div>' +
+      '<div class="wafer-wrap"><div id="wafer3d" class="wafer3d" role="img" aria-label="Decorative 3D wafer of dies that follows your pointer"></div><span class="wafer-cap mono">Tape-out ready</span></div>';
     grid.parentNode.insertBefore(box, grid);
     var btn = $("#copy-email", box);
     btn.addEventListener("click", function () {
@@ -133,6 +109,6 @@
     });
   }
 
-  function boot() { initProof(); initStory(); initClose(); }
+  function boot() { initProof(); initClose(); initViewer(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
