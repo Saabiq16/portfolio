@@ -46,7 +46,7 @@
   /* ---------- 2. Featured: lazy 3D pipeline viewer ---------- */
   var viewerPromise = null;
   function loadViewer() {
-    if (!viewerPromise) viewerPromise = import("./viewer3d.bundle.js?v=20261222d").catch(function () {});
+    if (!viewerPromise) viewerPromise = import("./viewer3d.bundle.js?v=20261222e").catch(function () {});
     return viewerPromise;
   }
   function initViewer() {
@@ -56,14 +56,14 @@
     if (!targets.length) return;
     var cn = navigator.connection || {};
     var light = cn.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2);
-    if (light) return;                       // data-saver / low-memory keep the 2D diagram only
+    if (light) { if (waf) waf.parentNode.hidden = true; return; }                       // data-saver / low-memory keep the 2D diagram only
     var io = new IntersectionObserver(function (es) {
       if (!es.some(function (e) { return e.isIntersecting; })) return;
       io.disconnect();
       if (block) block.hidden = false;
       loadViewer().then(function () {
         var v = window.__viewer3d || {};
-        if (waf && v.wafer) waf.classList.add("ready");
+        if (waf) { if (v.wafer) waf.classList.add("ready"); else waf.parentNode.hidden = true; }
         if (!block) return;
         var api = v.pipeline;
         if (!api) { block.hidden = true; return; }
@@ -95,8 +95,7 @@
       '<button type="button" class="primary" id="copy-email">Copy email</button>' +
       '<a class="ghost" href="assets/Saabiq_UA_Resume_VLSI.pdf" download>Download resume</a>' +
       '<a class="ghost" href="https://www.linkedin.com/in/saabiq-ua" target="_blank" rel="noopener noreferrer">LinkedIn</a>' +
-      '</div></div>' +
-      '<div class="wafer-wrap"><div id="wafer3d" class="wafer3d" role="img" aria-label="Decorative 3D wafer of dies that follows your pointer"></div><span class="wafer-cap mono">Tape-out ready</span></div>';
+      '</div></div>';
     grid.parentNode.insertBefore(box, grid);
     var btn = $("#copy-email", box);
     btn.addEventListener("click", function () {
@@ -109,6 +108,16 @@
     });
   }
 
-  function boot() { initProof(); initClose(); initViewer(); }
+  /* ---------- 4. Footer: the wafer closes the page, right after the heartbeat line ---------- */
+  function initWafer() {
+    var text = $("footer .footer-text");
+    if (!text) return;
+    var box = document.createElement("div");
+    box.className = "wafer-wrap";
+    box.innerHTML = '<div id="wafer3d" class="wafer3d" role="img" aria-label="Decorative 3D wafer of dies that follows your pointer"></div><span class="wafer-cap mono">Tape-out ready</span>';
+    text.parentNode.insertBefore(box, text);
+  }
+
+  function boot() { initProof(); initClose(); initWafer(); initViewer(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

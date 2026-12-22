@@ -167,7 +167,7 @@ function pipelineViewer(host) {
 function waferViewer(host) {
   const renderer = makeRenderer(host); if (!renderer) return false;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100); camera.position.set(0, 8.6, 11.6); camera.lookAt(0, 0, 0);
+  const camera = new THREE.PerspectiveCamera(24.6, 1.4, 0.1, 100); camera.position.set(0, 8.6, 11.6); camera.lookAt(0, 0, 0);
   const root = new THREE.Group(); scene.add(root);
   const R = 4;
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.12, 64), new THREE.MeshBasicMaterial({ color: 0x0c1226 }));
