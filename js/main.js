@@ -10,27 +10,6 @@
 
 const PROJECTS = [
   {
-    id: "booth-multiplier",
-    title: "Radix-4 Modified Booth Multiplier with Carry Lookahead Adder",
-    period: "Jan 2026 – Apr 2026",
-    tags: ["Verilog", "Vivado", "Yosys", "OpenLane", "SKY130A"],
-    // PLACEHOLDER: Replace null with a relative path to a screenshot
-    // Final GDS layout from the repo (docs_new/final_gds.png), saved as assets/booth-gds.webp
-    image: "assets/booth-gds.webp",
-    imageLabel: "Layout / waveform screenshot to be added",
-    summary:
-      "8-bit signed Booth multiplier with 16-bit CLA, taken from RTL to GDSII on SKY130A at 70% core utilisation.",
-    highlights: ["6.76 ns post-route delay", "70% core utilization", "0 DRC / LVS errors"],
-    excerpt:
-      "8-bit signed multiplier using radix-4 Modified Booth encoding, carry-save partial-product reduction, and a 16-bit carry lookahead adder. Implemented in Verilog with RTL synthesis, timing analysis, and full RTL-to-GDSII flow.",
-    detail: [
-      "Designed an 8-bit signed multiplier using radix-4 Modified Booth partial-product generation, carry-save adder (CSA) reduction tree, and a 16-bit carry lookahead adder for the final addition.",
-      "Performed RTL synthesis and timing analysis in Vivado, reviewing resource utilization and the critical path.",
-      "Completed the RTL-to-GDSII physical implementation using OpenLane on the SKY130A 130 nm PDK at 70% target core utilization. Post-route combinational path delay: 6.76 ns. Zero DRC and LVS errors.",
-    ],
-    link: "https://github.com/Saabiq16/radix4-booth-multiplier-cla",
-  },
-  {
     id: "async-fifo",
     title: "Asynchronous FIFO Tapeout",
     period: "Jan 2025 – Sep 2025",
@@ -38,10 +17,14 @@ const PROJECTS = [
     // PLACEHOLDER: Replace null with a relative path to a screenshot
     // Final GDS layout from the repo (docs/gds_layout.png), saved as assets/async-fifo-gds.webp
     image: "assets/async-fifo-gds.webp",
+    // Same layout recoloured for the dark page; the lightbox shows the original
+    cover: "assets/async-fifo-gds-dark.webp",
+    stat: ["2.65 ns", "critical path"],
+    wave: { cover: "assets/async-fifo-wave-dark.webp", image: "assets/async-fifo-wave.webp", caption: "Simulation trace with independent write and read clocks. Select it to see the full run." },
     imageLabel: "Layout / waveform screenshot to be added",
     summary:
       "Parameterized async FIFO with Gray-code CDC, verified end-to-end and submitted to the Tiny Tapeout Sky25A Shuttle.",
-    highlights: ["Tiny Tapeout Sky25A", "2.65 ns critical path", "0 DRC / LVS / antenna violations"],
+    highlights: ["Two-stage synchronizers on both pointers", "0 DRC / LVS / antenna violations"],
     excerpt:
       "Parameterized asynchronous FIFO with Gray-coded read/write pointers and two-stage synchronizers for clock-domain crossing, submitted to the Tiny Tapeout Sky25A Shuttle as part of the CEG Fabless Initiative.",
     detail: [
@@ -53,13 +36,38 @@ const PROJECTS = [
     link: "https://github.com/Saabiq16/async-fifo",
     shuttle: "Tiny Tapeout Sky25A · CEG Fabless Initiative",
   },
+  {
+    id: "booth-multiplier",
+    title: "Radix-4 Modified Booth Multiplier with Carry Lookahead Adder",
+    period: "Jan 2026 – Apr 2026",
+    tags: ["Verilog", "Vivado", "Yosys", "OpenLane", "SKY130A"],
+    // PLACEHOLDER: Replace null with a relative path to a screenshot
+    // Final GDS layout from the repo (docs_new/final_gds.png), saved as assets/booth-gds.webp
+    image: "assets/booth-gds.webp",
+    // Same layout recoloured for the dark page; the lightbox shows the original
+    cover: "assets/booth-gds-dark.webp",
+    stat: ["6.76 ns", "post-route delay"],
+    imageLabel: "Layout / waveform screenshot to be added",
+    summary:
+      "8-bit signed Booth multiplier with 16-bit CLA, taken from RTL to GDSII on SKY130A.",
+    highlights: ["70% core utilization", "0 DRC / LVS errors"],
+    excerpt:
+      "8-bit signed multiplier using radix-4 Modified Booth encoding, carry-save partial-product reduction, and a 16-bit carry lookahead adder. Implemented in Verilog with RTL synthesis, timing analysis, and full RTL-to-GDSII flow.",
+    detail: [
+      "Designed an 8-bit signed multiplier using radix-4 Modified Booth partial-product generation, carry-save adder (CSA) reduction tree, and a 16-bit carry lookahead adder for the final addition.",
+      "Performed RTL synthesis and timing analysis in Vivado, reviewing resource utilization and the critical path.",
+      "Completed the RTL-to-GDSII physical implementation using OpenLane on the SKY130A 130 nm PDK at 70% target core utilization. Post-route combinational path delay: 6.76 ns. Zero DRC and LVS errors.",
+    ],
+    link: "https://github.com/Saabiq16/radix4-booth-multiplier-cla",
+  },
 ];
 
 const EXPERIENCE = [
   {
     period: "May 2025 – Aug 2025",
     role: "RISC-V Design Intern",
-    org: "CEG Fabless, Anna University — in collaboration with Vyoma Systems and SHAKTI Processor Group, IIT Madras",
+    lab: "CEG Fabless, Anna University",
+    org: "In collaboration with Vyoma Systems and SHAKTI Processor Group, IIT Madras",
     bullets: [
       "Worked with RISC-V architecture and ISA, writing and testing assembly programs for arithmetic, control-flow, and memory operations using the UptickPro simulation framework.",
       "Implemented L1 I-Cache and D-Cache replacement-policy RTL using FIFO and LFU policies and verified the implementations against SHAKTI processor benchmarks.",
@@ -73,31 +81,26 @@ const LEADERSHIP = [
     role: "Head of Coverage",
     org: "PIXELS, CEG",
     period: "Jul 2026 – Present",
-    abbr: "HC",
   },
   {
     role: "Head of Editing",
     org: "PIXELS, CEG",
     period: "Jul 2025 – Jul 2026",
-    abbr: "HE",
   },
   {
     role: "Junior Head of Editing",
     org: "PIXELS, CEG",
     period: "May 2024 – Jul 2025",
-    abbr: "JE",
   },
   {
     role: "Webmaster",
     org: "IEEE EDS, CEG",
     period: "Mar 2025 – Dec 2025",
-    abbr: "WM",
   },
   {
     role: "Department Representative",
     org: "DECE, CEG",
     period: "Aug 2025 – Jul 2026",
-    abbr: "DR",
   },
 ];
 
@@ -574,33 +577,23 @@ function renderProjects() {
   if (!grid) return;
 
   PROJECTS.forEach((proj) => {
-    // Card
-    const card = el(
-      "article",
-      { class: "project-card reveal fade-in", role: "button", tabindex: "0" },
-      buildProjectCard(proj)
-    );
+    const card = el("article", { class: "project-card reveal fade-in" }, buildProjectCard(proj));
 
+    card.querySelectorAll(".project-shot").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openLightbox(btn.dataset.full, proj.title + " screenshot", btn);
+      });
+    });
     // If the screenshot file is missing, fall back to the placeholder instead of a broken image
     const photo = card.querySelector("img.project-img");
-    if (photo) {
-      photo.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openLightbox(proj.image, proj.title + " screenshot", card);
-      });
-      photo.addEventListener("error", () => {
-        const slot = photo.closest(".project-img-slot");
-        if (slot) slot.outerHTML = placeholderHTML(proj);
-      });
-    }
-
-    card.addEventListener("click", () => openModal(proj));
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openModal(proj);
-      }
+    photo?.addEventListener("error", () => {
+      photo.closest(".project-img-slot").outerHTML = placeholderHTML(proj);
     });
+
+    // The button is the accessible control; clicking anywhere else on the card is a shortcut
+    const details = card.querySelector(".project-view-link");
+    card.addEventListener("click", (e) => { if (!e.target.closest("a")) openModal(proj, details); });
 
     grid.append(card);
   });
@@ -622,44 +615,41 @@ function placeholderHTML(proj) {
 }
 
 function buildProjectCard(proj) {
-  // Image area: use proj.image if present, otherwise render styled placeholder
-  let imgArea;
-  if (proj.image) {
-    // Real image — lazy-loaded
-    imgArea = `
-      <div class="project-img-slot project-img-slot--photo">
-        <img
-          src="${proj.image}"
-          alt="${proj.title} screenshot"
-          class="project-img"
-          loading="lazy"
-        />
-      </div>`;
-  } else {
-    imgArea = placeholderHTML(proj);
-  }
+  const imgArea = proj.image
+    ? `
+      <button type="button" class="project-img-slot project-img-slot--photo project-shot" data-full="${proj.image}" aria-label="Enlarge chip layout: ${proj.title}">
+        <img src="${proj.cover || proj.image}" alt="" class="project-img" loading="lazy" />
+      </button>`
+    : placeholderHTML(proj);
 
-  const highlights = (proj.highlights || [])
-    .map((h) => `<span class="highlight-chip">${h}</span>`)
-    .join("");
-
-  const tags = proj.tags
-    .map((t) => `<span class="tag">${t}</span>`)
-    .join("");
+  const stat = proj.stat ? `<p class="project-stat"><b>${proj.stat[0]}</b> ${proj.stat[1]}</p>` : "";
+  const facts = (proj.highlights || []).map((h) => `<li>${h}</li>`).join("");
+  const tags = proj.tags.map((t) => `<span class="tag">${t}</span>`).join("");
+  const wave = proj.wave
+    ? `
+    <figure class="project-wave">
+      <button type="button" class="project-shot" data-full="${proj.wave.image}" aria-label="Enlarge simulation waveform: ${proj.title}">
+        <img src="${proj.wave.cover}" alt="" loading="lazy" width="1231" height="238" />
+      </button>
+      <figcaption>${proj.wave.caption}</figcaption>
+    </figure>`
+    : "";
 
   return `
     ${imgArea}
     <div class="project-body">
-      <p class="project-meta mono">${proj.period}${proj.shuttle ? " &middot; " + proj.shuttle : ""}</p>
       <h3 class="project-title">${proj.title}</h3>
+      <p class="project-meta mono">${proj.period}${proj.shuttle ? "<br>" + proj.shuttle : ""}</p>
+      ${stat}
       <p class="project-summary">${proj.summary}</p>
-      ${highlights ? `<div class="highlight-chips">${highlights}</div>` : ""}
+      ${facts ? `<ul class="project-facts">${facts}</ul>` : ""}
       <div class="tags">${tags}</div>
-      <span class="project-view-link" aria-hidden="true">
-        View details
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </span>
+      <div class="project-links">
+        <button type="button" class="project-view-link">View details</button>
+        <a href="${proj.link}" target="_blank" rel="noopener noreferrer" aria-label="${proj.title} on GitHub (opens in new tab)">GitHub</a>
+      </div>
     </div>
+    ${wave}
   `;
 }
 
@@ -670,15 +660,19 @@ function buildProjectCard(proj) {
 const overlay = q("#modal-overlay");
 const modalBox = q("#modal-box");
 
-function openModal(proj) {
+let modalTrigger = null;
+
+function openModal(proj, trigger) {
   if (!overlay || !modalBox) return;
+
+  modalTrigger = trigger || null;
 
   const detailHTML = proj.detail
     .map((d) => `<p>${d}</p>`)
     .join("");
   const imgBtn = proj.image
     ? `<button type="button" class="modal-img-btn" aria-label="Enlarge image: ${proj.title}">
-         <img src="${proj.image}" alt="${proj.title} screenshot" loading="lazy" />
+         <img src="${proj.cover || proj.image}" alt="${proj.title} layout" loading="lazy" />
        </button>`
     : "";
   const tags = proj.tags
@@ -714,8 +708,10 @@ function openModal(proj) {
 }
 
 function closeModal() {
-  overlay?.classList.remove("open");
+  if (!overlay?.classList.contains("open")) return;
+  overlay.classList.remove("open");
   document.body.style.overflow = "";
+  modalTrigger?.focus({ preventScroll: true });
 }
 
 function initModals() {
@@ -746,9 +742,12 @@ function renderExperience() {
     const entry = el(
       "div",
       { class: "timeline-entry reveal fade-in" },
-      `<p class="timeline-period mono">${exp.period}</p>
-       <h3 class="timeline-role">${exp.role}</h3>
-       <p class="timeline-org muted">${exp.org}</p>
+      `<div class="timeline-head">
+         <h3 class="timeline-role">${exp.role}</h3>
+         <p class="timeline-lab">${exp.lab}</p>
+         <p class="timeline-org muted">${exp.org}</p>
+         <p class="timeline-period mono">${exp.period}</p>
+       </div>
        <ul class="timeline-bullets">${bullets}</ul>`
     );
 
@@ -764,18 +763,17 @@ function renderLeadership() {
   const list = q("#leadership-list");
   if (!list) return;
 
-  LEADERSHIP.forEach((item) => {
-    const div = el(
+  // One card per organisation, so a run of roles reads as a progression
+  const orgs = [...new Set(LEADERSHIP.map((item) => item.org))];
+  orgs.forEach((org) => {
+    const roles = LEADERSHIP.filter((item) => item.org === org)
+      .map((item) => `<li><span class="leadership-role">${item.role}</span><span class="leadership-period mono">${item.period}</span></li>`)
+      .join("");
+    list.append(el(
       "div",
       { class: "leadership-item reveal fade-in" },
-      `<div class="leadership-icon" aria-hidden="true">${item.abbr}</div>
-       <div>
-         <p class="leadership-role">${item.role}</p>
-         <p class="leadership-org muted">${item.org}</p>
-         <p class="leadership-period mono">${item.period}</p>
-       </div>`
-    );
-    list.append(div);
+      `<h3 class="leadership-org">${org}</h3><ul class="leadership-roles">${roles}</ul>`
+    ));
   });
 }
 

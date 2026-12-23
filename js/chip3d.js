@@ -336,8 +336,9 @@ import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
     chip.rotation.y = time * 0.025;
     updateRings(time);
     updateExtra(time, intro);
-    // dim the scene behind text once we leave the hero
-    canvas.style.opacity = String(0.95 - Math.min(0.4, sp * 3) + (sp > 0.9 ? 0.1 : 0));
+    // full strength in the hero, very quiet behind the reading sections, part-way back for the closing
+    const m = maxScroll(), y = scrollY, c01 = (v) => Math.max(0, Math.min(1, v));
+    canvas.style.opacity = (0.95 - 0.79 * c01(y / (innerHeight * 0.8)) + 0.3 * c01((y - m + innerHeight * 0.8) / (innerHeight * 0.6))).toFixed(3);
   }
 
   let last = performance.now(), t0 = last, running = true;

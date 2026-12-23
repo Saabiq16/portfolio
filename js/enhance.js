@@ -46,7 +46,7 @@
   /* ---------- 2. Featured: lazy 3D pipeline viewer ---------- */
   var viewerPromise = null;
   function loadViewer() {
-    if (!viewerPromise) viewerPromise = import("./viewer3d.bundle.js?v=20261222e").catch(function () {});
+    if (!viewerPromise) viewerPromise = import("./viewer3d.bundle.js?v=20261223a").catch(function () {});
     return viewerPromise;
   }
   function initViewer() {
@@ -79,28 +79,13 @@
     targets.forEach(function (t) { io.observe(t); });
   }
 
-  /* ---------- 3. Contact: a closing that asks for the next step ---------- */
+  /* ---------- 3. Contact: copy the address ---------- */
   function initClose() {
-    var sec = $("#contact .container"), grid = $("#contact .contact-grid");
-    if (!sec || !grid) return;
-    var old = grid.previousElementSibling;
-    if (old && old.tagName === "P") old.classList.add("up-hide");
+    var btn = $("#copy-email"); if (!btn) return;
     var EMAIL = "saabiqua16offcl@gmail.com";
-    var box = document.createElement("div");
-    box.className = "close-cta up-only";
-    box.innerHTML =
-      '<div class="close-copy"><h3>Looking for someone to take your design from <em>RTL to silicon?</em></h3>' +
-      '<p>Open to internship and collaboration opportunities in VLSI design, RTL, and ASIC implementation.</p>' +
-      '<div class="close-row">' +
-      '<button type="button" class="primary" id="copy-email">Copy email</button>' +
-      '<a class="ghost" href="assets/Saabiq_UA_Resume_VLSI.pdf" download>Download resume</a>' +
-      '<a class="ghost" href="https://www.linkedin.com/in/saabiq-ua" target="_blank" rel="noopener noreferrer">LinkedIn</a>' +
-      '</div></div>';
-    grid.parentNode.insertBefore(box, grid);
-    var btn = $("#copy-email", box);
     btn.addEventListener("click", function () {
       function done(ok) {
-        btn.textContent = ok ? "Copied " + EMAIL : EMAIL;
+        btn.textContent = ok ? "Copied" : "Select and copy it";
         setTimeout(function () { btn.textContent = "Copy email"; }, 2600);
       }
       try { navigator.clipboard.writeText(EMAIL).then(function () { done(true); }, function () { done(false); }); }
