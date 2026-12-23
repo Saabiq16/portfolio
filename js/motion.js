@@ -26,12 +26,16 @@
     var text = el.textContent;
     el.setAttribute("aria-label", text.trim()); el.setAttribute("data-mo-split", "1");
     el.textContent = "";
+    // letters are grouped per word so a line can only break between words
+    var word = null;
     for (var i = 0; i < text.length; i++) {
+      if (/\s/.test(text[i])) { word = null; el.appendChild(document.createTextNode(" ")); continue; }
+      if (!word) { word = document.createElement("span"); word.className = "mo-word"; word.setAttribute("aria-hidden", "true"); el.appendChild(word); }
       var s = document.createElement("span");
       s.className = "mo-ch"; s.setAttribute("aria-hidden", "true");
       s.style.setProperty("--ci", i);
-      s.textContent = text[i] === " " ? " " : text[i];
-      el.appendChild(s);
+      s.textContent = text[i];
+      word.appendChild(s);
     }
   }
   function onceVisible(els, cb, margin, thr) {
@@ -135,7 +139,7 @@
     svg.id = "mo-links"; svg.setAttribute("aria-hidden", "true");
     svg.innerHTML = '<defs><linearGradient id="mo-lg" x1="0" x2="1"><stop offset="0" stop-color="#1E6BFF"/><stop offset="1" stop-color="#FF2D95"/></linearGradient></defs>';
     bento.appendChild(svg);
-    var current = null, demo = null, userTouched = false;
+    var current = null;
     function clear() {
       current = null; bento.classList.remove("linking");
       chips.forEach(function (c) { c.classList.remove("src", "rel"); });
@@ -165,24 +169,15 @@
         svg.appendChild(p);
       });
     }
-    function stopDemo() { clearTimeout(demo); demo = null; }
     chips.forEach(function (c) {
-      c.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { userTouched = true; stopDemo(); link(c); } });
+      c.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") link(c); });
       c.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") clear(); });
-      c.addEventListener("focus", function () { stopDemo(); link(c); });
+      c.addEventListener("focus", function () { link(c); });
       c.addEventListener("blur", clear);
-      c.addEventListener("click", function (e) { e.stopPropagation(); userTouched = true; stopDemo(); if (current === c) clear(); else link(c); });
+      c.addEventListener("click", function (e) { e.stopPropagation(); if (current === c) clear(); else link(c); });
     });
     document.addEventListener("click", function () { if (current) clear(); });
     window.addEventListener("resize", clear);
-    // One-shot guided demo when the grid first scrolls into view: shows the connections without any input.
-    if (!lite) onceVisible([bento], function () {
-      var seq = ["RTL Design", "OpenLane", "RISC-V"], i = 0;
-      demo = setTimeout(function next() {
-        if (userTouched || i >= seq.length) { if (!userTouched) clear(); return; }
-        link(byName[seq[i++]]); demo = setTimeout(next, 1700);
-      }, 1600);
-    }, "0px 0px -25% 0px", 0.4);
   }
 
   /* ============ Featured: pipeline with instruction packets ============ */
@@ -253,7 +248,7 @@
     $$(".leadership-item").forEach(function (it, i) { it.style.setProperty("--li", i); });
   }
 
-  /* ============ Timeline (scroll-driven) + leadership rail ============ */
+  /* ============ Timeline (scroll-driven) ============ */
   var tl = null;
   function initTimeline() {
     tl = $("#timeline"); if (!tl) return;
@@ -266,10 +261,6 @@
     var p = clamp((vh * 0.7 - r.top) / Math.max(1, r.height), 0, 1);
     tl.style.setProperty("--tl", p.toFixed(3)); tl.style.setProperty("--tlpx", (p * (r.height - 7)).toFixed(1));
     tl.classList.toggle("tl-active", p > 0.02 && p < 0.995);
-  }
-  function initRail() {
-    var l = $("#leadership-list"); if (!l) return;
-    onceVisible([l], function () { l.classList.add("rail-on"); }, "0px 0px -15% 0px", 0.05);
   }
 
   /* ============ Closing + dividers ============ */
@@ -453,7 +444,7 @@
 
   function boot() {
     decorate();
-    initHero(); initHeadings(); initAbout(); initSkills(); initSkillFx(); initFeatured(); initTimeline(); initRail(); initClosing(); initDividers(); initPointer(); initDecode();
+    initHero(); initHeadings(); initAbout(); initSkills(); initSkillFx(); initFeatured(); initTimeline(); initClosing(); initDividers(); initPointer(); initDecode();
     photo = $(".photo-frame");
     pauseOffscreen($$(".achievement-pill, .hero-layout-frame"));
     if (window.__scroll) window.__scroll.add(onScroll); else addEventListener("scroll", onScroll, { passive: true });

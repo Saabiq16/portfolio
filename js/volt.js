@@ -136,11 +136,11 @@
   // ---------- travel + poses ----------
   // top: hangs upside down from a thread (the only time a line is visible)
   // slide/end: clings to the right edge of the screen like a wall and climbs down as you scroll
-  var SIZE = 64, x = 0, tx = 0, minY = 74, maxY = 400, y = 74, ty = 74, py0 = 74, ang = 0, av = 0, looping = false, settledSince = 0, pose = "top";
+  var phone = false, SIZE = 64, x = 0, tx = 0, minY = 74, maxY = 400, y = 74, ty = 74, py0 = 74, ang = 0, av = 0, looping = false, settledSince = 0, pose = "top";
   function hangX() { return innerWidth - 56 - SIZE * 0.5; }          // thread sits a little in from the edge
-  function wallX() { return innerWidth - SIZE * 0.9125; }             // right hand/foot pads touch the screen edge
+  function wallX() { return innerWidth - SIZE * (phone ? 0.6 : 0.9125); }             // right hand/foot pads touch the screen edge
   function layout() {
-    SIZE = innerWidth < 640 ? 52 : 64;
+    phone = innerWidth < 640; SIZE = phone ? 40 : 64;
     root.style.setProperty("--vs", SIZE + "px");
     minY = 74; maxY = Math.max(minY + 10, innerHeight - 70 - SIZE * 1.2);   // sits above the scroll-to-top button
   }
@@ -162,7 +162,7 @@
     if (p === "stage") { landed = false; sp = 0.5; sdir = 1; jumpT = -1; }
     if (!reduced && p !== "stage") { pulse(p === "end" ? "hop" : "buzz", p === "end" ? 700 : 500); }
   }
-  function targetY() { return pose === "top" ? minY : minY + Math.min(1, scrollY / maxScroll()) * (maxY - minY); }
+  function targetY() { return pose === "top" ? minY : phone ? maxY : minY + Math.min(1, scrollY / maxScroll()) * (maxY - minY); }
   function apply() {
     root.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
     swing.style.transform = "rotate(" + ang.toFixed(2) + "deg)";

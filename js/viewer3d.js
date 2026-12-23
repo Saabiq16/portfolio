@@ -133,7 +133,8 @@ function pipelineViewer(host) {
 
   const tmp = new THREE.Vector3();
   const kick = visibleLoop(host, renderer, (dt, aspect, force) => {
-    camera.aspect = aspect; camera.fov = 36; const d = Math.max(9.2, 6.4 / (Math.tan(camera.fov * Math.PI / 360) * aspect)); camera.position.set(0, d * 0.2, d); camera.lookAt(0, 0, 0);
+    camera.aspect = aspect; camera.fov = 36; const d = Math.max(9.2, 6.6 / Math.sin(Math.atan(Math.tan(camera.fov * Math.PI / 360) * aspect)));   // the pipeline fits at every rotation
+    camera.position.set(0, d * 0.2, d); camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
     if (!drag) { rotY += vy * dt * (1 - Math.min(1, idle) * 0 ); vy += ((reduced ? 0 : 0.12) - vy) * Math.min(1, dt * 1.2); }
     root.rotation.set(rotX, rotY, 0);
